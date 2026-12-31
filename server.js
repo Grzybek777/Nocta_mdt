@@ -203,7 +203,24 @@ const commands = [
         .setName("wyrob")
         .setDescription("Złóż wniosek o dowód cywilny RP")
     )
-    ].map(command => command.toJSON());
+    .addSubcommand(subcommand =>
+      subcommand
+        .setName("usun")
+        .setDescription("Usuń wniosek lub dowód cywilny gracza (tylko Admin)")
+        .addUserOption(option =>
+          option
+            .setName("gracz")
+            .setDescription("Wybierz gracza na Discordzie")
+            .setRequired(false)
+        )
+        .addStringOption(option =>
+          option
+            .setName("numer")
+            .setDescription("Lub wpisz numer RP (np. RP-12345678)")
+            .setRequired(false)
+        )
+    )
+].map(command => command.toJSON());
 
 const DEFAULT_ROLE = "Funkcjonariusz";
 const ROLES = [
@@ -1052,6 +1069,68 @@ modal.addComponents(
 );
     await interaction.showModal(modal);
   }
+if (
+    interaction.commandName === "dowod" &&
+    interaction.options.getSubcommand() === "usun"
+  ) {
+    if (!interaction.memberPermissions?.has("Administrator")) {
+      return interaction.reply({
+        content: "❌ Nie masz uprawnień administratora, aby używać tej komendy.",
+        ephemeral: true
+      });
+    }
+
+    const targetUser = interaction.options.getUser("gracz");
+    const rpNumber = interaction.options.getString("numer")?.trim();
+
+    if (!targetUser && !rpNumber) {
+      return interaction.reply({
+        content: "⚠️ Podaj **gracza** (`@użytkownik`) albo **numer RP** (np. `RP-12345678`).",
+        ephemeral: true
+      });
+    }
+
+    let record;
+    if (targetUser) {
+      record = db.prepare(`
+        SELECT id, first_name, last_name, pesel, status, discord_id
+        FROM civilian_ids
+        WHERE discord_id = ?
+      `).get(targetUser.id);
+    } else {
+      record = db.prepare(`
+        SELECT id, first_name, last_name, pesel, status, discord_id
+        FROM civilian_ids
+        WHERE pesel = ?
+      `).get(rpNumber);
+    }
+
+    if (!record) {
+      return interaction.reply({
+        content: "❌ Nie znaleziono wniosku ani dowodu dla podanych danych.",
+        ephemeral: true
+      });
+    }
+
+    db.prepare("DELETE FROM civilian_ids WHERE id = ?").run(record.id);
+
+    db.prepare(`
+      INSERT INTO audit_log (user_id, action, details)
+      VALUES (?, ?, ?)
+    `).run(
+      interaction.user.id,
+      "Usunięcie dowodu/wniosku (Discord)",
+      `ID ${record.id}: ${record.first_name} ${record.last_name} (${record.pesel}, status: ${record.status})`
+    );
+
+    return interaction.reply({
+      content: `✅ Usunięto wniosek/dowód:\n• Osoba: **${record.first_name} ${record.last_name}**\n• Numer RP: \`${record.pesel}\`\n• Status przed usunięciem: **${record.status}**`,
+      ephemeral: true
+    });
+  }
+});
+
+bot.once("clientReady", async () => {
 });
 
 bot.once("clientReady", async () => {
