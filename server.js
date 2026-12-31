@@ -53,286 +53,146 @@ function generateRobloxPKCE() {
   return { verifier, challenge };
 }
 
-async function getRobloxAvatar(userId) {
-  const response = await fetch(
-    `https://thumbnails.roblox.com/v1/users/avatar?userIds=${userId}&size=420x420&format=Png&isCircular=false`
-  );
 
+
+ 
+
+function escapeXml(value) {
+  return String(value ?? "").replace(/[<>&'"]/g, c => ({
+    "<": "&lt;",
+    ">": "&gt;",
+    "&": "&amp;",
+    "'": "&apos;",
+    '"': "&quot;"
+  }[c]));
+}
+
+function normalizeGender(value) {
+  const g = String(value ?? "").trim().toUpperCase();
+  if (["M", "K", "F"].includes(g)) return g === "F" ? "K" : g;
+  if (g.startsWith("M") || g.includes("MALE") || g.includes("MĘŻ")) return "M";
+  if (g.startsWith("K") || g.includes("FEM") || g.includes("KOB")) return "K";
+  return escapeXml(value ?? "");
+}
+async function getRobloxAvatar(robloxId) {
+  const url = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${robloxId}&size=420x420&format=Png&isCircular=false`;
+  const response = await fetch(url);
   if (!response.ok) {
-    throw new Error("Nie udało się pobrać awatara Roblox.");
+    throw new Error("Nie udało się pobrać awatara z API Roblox.");
   }
-
-  const data = await response.json();
-
-  if (!data.data || !data.data[0] || data.data[0].state !== "Completed") {
-    throw new Error("Awatar Roblox nie jest jeszcze dostępny.");
+  const json = await response.json();
+  const imageUrl = json?.data?.[0]?.imageUrl;
+  if (!imageUrl) {
+    throw new Error("Brak zdjęcia awatara Roblox.");
   }
-
-  return data.data[0].imageUrl;
+  return imageUrl;
 }
 async function generateCivilianId(data) {
   const response = await fetch(data.photoUrl);
-
   if (!response.ok) {
     throw new Error("Nie udało się pobrać awatara.");
   }
 
-  const avatar = Buffer.from(await response.arrayBuffer());
-  const contentType = response.headers.get("content-type") || "image/png";
-  const mimeType = contentType.split(";")[0].trim();
+  const avatarBuffer = Buffer.from(await response.arrayBuffer());
+  const basePath = path.join(__dirname, "assets", "nocta-id-base.png");
 
-  const escapeXml = value =>
-    String(value ?? "").replace(/[<>&'"]/g, c => ({
-      "<": "&lt;", ">": "&gt;", "&": "&amp;",
-      "'": "&apos;", '"': "&quot;"
-    })[c]);
+  // 1. Dopasowujemy awatar do ramki po lewej (328x445) z zaokrąglonymi rogami
+  const avatarMask = Buffer.from(`
+    <svg width="328" height="445" viewBox="0 0 328 445" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="328" height="445" rx="22" fill="#fff"/>
+    </svg>
+  `);
 
-  const normalizeGender = value => {
-    const g = String(value ?? "").trim().toUpperCase();
-    if (["M", "K", "F"].includes(g)) return g === "F" ? "K" : g;
-    if (g.startsWith("M") || g.includes("MALE") || g.includes("MĘŻ")) return "M";
-    if (g.startsWith("K") || g.includes("FEM") || g.includes("KOB")) return "K";
-    return escapeXml(value ?? "");
-  };
+  const avatarCropped = await sharp(avatarBuffer)
+    .resize(328, 445, { fit: "cover", position: "top" })
+    .composite([{ input: avatarMask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
 
-  const firstName = escapeXml(data.firstName);
-  const lastName = escapeXml(data.lastName);
-  const fullName = `${firstName} ${lastName}`.trim();
+  // 2. Nakładka tekstowa dopasowana do układu górnego dowodu (1536x1024 lub skalowana do bazy)
+  const meta = await sharp(basePath).metadata();
+  const width = meta.width || 1536;
+  const height = meta.height || 1024;
+
+  const lastName = escapeXml(String(data.lastName ?? "").toUpperCase());
+  const firstName = escapeXml(String(data.firstName ?? "").toUpperCase());
+  const fullName = escapeXml(`${data.firstName ?? ""} ${data.lastName ?? ""}`.trim());
   const birthDate = escapeXml(data.birthDate);
   const expiryDate = escapeXml(data.expiryDate || "12.05.2035");
   const gender = escapeXml(normalizeGender(data.gender));
   const rpNumber = escapeXml(data.rpNumber);
-  const nationality = escapeXml(data.nationality || "NOCTA");
+  const nationality = escapeXml(String(data.nationality || "NOCTA").toUpperCase());
 
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg"
-       width="1400" height="900" viewBox="0 0 1400 900">
+  const overlaySvg = Buffer.from(`
+    <svg width="${width}" height="${height}" viewBox="0 0 1400 900" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .label { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: 700; fill: #1d2638; }
+        .value-lg { font-family: Arial, Helvetica, sans-serif; font-size: 54px; font-weight: 800; fill: #141c2c; }
+        .value-md { font-family: Arial, Helvetica, sans-serif; font-size: 46px; font-weight: 800; fill: #141c2c; }
+        .sig { font-family: Georgia, "Times New Roman", serif; font-size: 54px; font-style: italic; fill: #182033; }
+      </style>
 
-    <defs>
-      <!-- Jasne, giloszowe tło jak na górnym dowodzie -->
-      <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="0.85">
-        <stop offset="0%" stop-color="#c9d3e3"/>
-        <stop offset="35%" stop-color="#e5e8f1"/>
-        <stop offset="68%" stop-color="#cfd6e8"/>
-        <stop offset="100%" stop-color="#b8c4dc"/>
-      </linearGradient>
+      <!-- Maskowanie przykładowych wartości na bazie (jeśli baza ma pustą przestrzeń, usuń te prostokąty) -->
+      <rect x="430" y="266" width="380" height="62" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="430" y="376" width="340" height="62" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="430" y="486" width="360" height="58" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="430" y="582" width="160" height="56" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="430" y="674" width="440" height="56" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="430" y="768" width="340" height="58" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="64" y="740" width="340" height="64" rx="8" fill="#dfe4ef" opacity="0.92"/>
+      <rect x="895" y="745" width="340" height="72" rx="8" fill="#dfe4ef" opacity="0.92"/>
 
-      <linearGradient id="holoGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#7ef2e6" stop-opacity="0.52"/>
-        <stop offset="35%" stop-color="#ffe885" stop-opacity="0.48"/>
-        <stop offset="70%" stop-color="#c49bff" stop-opacity="0.50"/>
-        <stop offset="100%" stop-color="#88d8ff" stop-opacity="0.52"/>
-      </linearGradient>
+      <!-- 1–6 -->
+      <text x="436" y="256" class="label">1. NAZWISKO / SURNAME</text>
+      <text x="444" y="314" class="value-lg">${lastName}</text>
 
-      <pattern id="guilloche" width="140" height="70"
-               patternUnits="userSpaceOnUse">
-        <path d="M0 14 Q35 2 70 14 T140 14" fill="none" stroke="#6c7d9c" stroke-width="1" opacity="0.22"/>
-        <path d="M0 28 Q35 42 70 28 T140 28" fill="none" stroke="#5b6c8c" stroke-width="0.9" opacity="0.18"/>
-        <path d="M0 42 Q35 28 70 42 T140 42" fill="none" stroke="#6c7d9c" stroke-width="1" opacity="0.20"/>
-        <path d="M0 56 Q35 68 70 56 T140 56" fill="none" stroke="#7d8da9" stroke-width="0.9" opacity="0.18"/>
-        <ellipse cx="70" cy="35" rx="28" ry="16" fill="none" stroke="#637494" stroke-width="0.8" opacity="0.16"/>
-      </pattern>
+      <text x="436" y="366" class="label">2. IMIĘ / GIVEN NAME</text>
+      <text x="444" y="424" class="value-lg">${firstName}</text>
 
-      <clipPath id="cardClip">
-        <rect x="16" y="16" width="1368" height="868" rx="46"/>
-      </clipPath>
+      <text x="436" y="476" class="label">3. DATA URODZENIA / DATE OF BIRTH</text>
+      <text x="444" y="530" class="value-md">${birthDate}</text>
 
-      <clipPath id="portraitClip">
-        <rect x="64" y="218" width="328" height="445" rx="22"/>
-      </clipPath>
+      <text x="436" y="576" class="label">4. PŁEĆ / SEX</text>
+      <text x="444" y="624" class="value-md">${gender}</text>
 
-      <clipPath id="holoClip">
-        <rect x="1055" y="575" width="248" height="175" rx="26"/>
-      </clipPath>
-    </defs>
+      <text x="436" y="666" class="label">5. NUMER DOWODU / IDENTITY CARD No.</text>
+      <text x="444" y="718" class="value-md">${rpNumber}</text>
 
-    <g clip-path="url(#cardClip)">
-      <!-- Baza + gilosz -->
-      <rect x="16" y="16" width="1368" height="868" fill="url(#cardBg)"/>
-      <rect x="16" y="16" width="1368" height="868" fill="url(#guilloche)"/>
+      <text x="436" y="762" class="label">6. OBYWATELSTWO / NATIONALITY</text>
+      <text x="444" y="814" class="value-md">${nationality}</text>
 
-      <!-- Delikatny szkic Pałacu Kultury w tle po prawej -->
-      <g transform="translate(760, 82)" fill="#4c5c7a" opacity="0.24">
-        <!-- Podstawa i skrzydła -->
-        <rect x="20" y="520" width="475" height="95" rx="6"/>
-        <rect x="0" y="555" width="85" height="60"/>
-        <rect x="425" y="555" width="85" height="60"/>
-        <!-- Korpus -->
-        <rect x="95" y="425" width="325" height="98"/>
-        <rect x="145" y="330" width="225" height="98"/>
-        <rect x="190" y="245" width="135" height="88"/>
-        <rect x="220" y="178" width="75" height="68"/>
-        <!-- Iglica -->
-        <polygon points="257.5,58 232,178 283,178"/>
-        <rect x="255" y="8" width="5" height="58"/>
-        <!-- Zegar i okna -->
-        <circle cx="257.5" cy="212" r="14" fill="#e5e8f1" opacity="0.7"/>
-        <g fill="#e5e8f1" opacity="0.55">
-          <rect x="122" y="452" width="16" height="42"/>
-          <rect x="154" y="452" width="16" height="42"/>
-          <rect x="186" y="452" width="16" height="42"/>
-          <rect x="314" y="452" width="16" height="42"/>
-          <rect x="346" y="452" width="16" height="42"/>
-          <rect x="378" y="452" width="16" height="42"/>
-        </g>
-      </g>
-
-      <!-- Górny lewy znaczek N (dokładny geometryczny kształt z górnego dowodu) -->
-      <g transform="translate(76, 62)" fill="#182033">
-        <!-- Lewa belka -->
-        <polygon points="0,0 26,0 26,118 0,118"/>
-        <!-- Przekątna -->
-        <polygon points="26,0 56,0 104,76 104,118 78,118 26,34"/>
-        <!-- Prawa belka -->
-        <polygon points="78,0 104,0 104,118 78,118"/>
-        <!-- Subtelny akcent w środku -->
-        <polygon points="36,62 58,62 72,86 50,86" fill="#5e6e8d" opacity="0.45"/>
-      </g>
-
-      <!-- Pionowa kreska separatora -->
-      <line x1="216" y1="58" x2="216" y2="184" stroke="#2c374d" stroke-width="4"/>
-
-      <!-- NOCTA + RZECZPOSPOLITA NOCTA -->
-      <text x="245" y="132" font-family="Arial, Helvetica, sans-serif"
-            font-size="88" font-weight="800" letter-spacing="2" fill="#182033">
-        NOCTA
-      </text>
-      <text x="248" y="176" font-family="Arial, Helvetica, sans-serif"
-            font-size="34" font-weight="700" letter-spacing="2.5" fill="#232d42">
-        RZECZPOSPOLITA NOCTA
-      </text>
-
-      <!-- DOWÓD OSOBISTY / IDENTITY CARD -->
-      <text x="805" y="102" font-family="Arial, Helvetica, sans-serif"
-            font-size="44" font-weight="700" letter-spacing="1" fill="#1a2234">
-        DOWÓD
-      </text>
-      <text x="805" y="146" font-family="Arial, Helvetica, sans-serif"
-            font-size="44" font-weight="700" letter-spacing="1" fill="#1a2234">
-        OSOBISTY
-      </text>
-      <text x="805" y="186" font-family="Arial, Helvetica, sans-serif"
-            font-size="29" font-weight="500" letter-spacing="2" fill="#3a465e">
-        IDENTITY CARD
-      </text>
-
-      <!-- Flaga Polski w prawym górnym rogu -->
-      <g transform="translate(1152, 68)">
-        <rect x="0" y="0" width="184" height="59" rx="8" fill="#f7f8fb"/>
-        <rect x="0" y="59" width="184" height="59" rx="8" fill="#c92a37"/>
-        <rect x="0" y="55" width="184" height="8" fill="#c92a37"/>
-        <rect x="0" y="0" width="184" height="118" rx="10"
-              fill="none" stroke="#8f9bb0" stroke-width="2" opacity="0.65"/>
-      </g>
-
-      <!-- Zdjęcie gracza -->
-      <rect x="64" y="218" width="328" height="445" rx="22" fill="#cfd6e3"/>
-      <image href="data:${mimeType};base64,${avatar.toString("base64")}"
-             x="64" y="218" width="328" height="445"
-             preserveAspectRatio="xMidYMin slice"
-             clip-path="url(#portraitClip)"/>
-      <rect x="64" y="218" width="328" height="445" rx="22"
-            fill="none" stroke="#5b6880" stroke-width="3" opacity="0.55"/>
-
-      <!-- 7. TERMIN WAŻNOŚCI pod zdjęciem -->
-      <text x="64" y="726" font-family="Arial, Helvetica, sans-serif"
-            font-size="23" font-weight="700" fill="#1d2638">
-        7. TERMIN WAŻNOŚCI / EXPIRY DATE
-      </text>
-      <text x="72" y="786" font-family="Arial, Helvetica, sans-serif"
-            font-size="52" font-weight="800" letter-spacing="1" fill="#151d2d">
-        ${expiryDate}
-      </text>
-
-      <!-- Pola 1–6 -->
-      <g font-family="Arial, Helvetica, sans-serif">
-        <!-- 1. NAZWISKO -->
-        <text x="436" y="256" font-size="23" font-weight="700" fill="#1d2638">
-          1. NAZWISKO / SURNAME
-        </text>
-        <text x="444" y="312" font-size="54" font-weight="800" fill="#141c2c">
-          ${lastName.toUpperCase()}
-        </text>
-
-        <!-- 2. IMIĘ -->
-        <text x="436" y="366" font-size="23" font-weight="700" fill="#1d2638">
-          2. IMIĘ / GIVEN NAME
-        </text>
-        <text x="444" y="422" font-size="54" font-weight="800" fill="#141c2c">
-          ${firstName.toUpperCase()}
-        </text>
-
-        <!-- 3. DATA URODZENIA -->
-        <text x="436" y="476" font-size="23" font-weight="700" fill="#1d2638">
-          3. DATA URODZENIA / DATE OF BIRTH
-        </text>
-        <text x="444" y="528" font-size="48" font-weight="800" fill="#141c2c">
-          ${birthDate}
-        </text>
-
-        <!-- 4. PŁEĆ -->
-        <text x="436" y="576" font-size="23" font-weight="700" fill="#1d2638">
-          4. PŁEĆ / SEX
-        </text>
-        <text x="444" y="622" font-size="46" font-weight="800" fill="#141c2c">
-          ${gender}
-        </text>
-
-        <!-- 5. NUMER DOWODU -->
-        <text x="436" y="666" font-size="23" font-weight="700" fill="#1d2638">
-          5. NUMER DOWODU / IDENTITY CARD No.
-        </text>
-        <text x="444" y="716" font-size="44" font-weight="800" fill="#141c2c">
-          ${rpNumber}
-        </text>
-
-        <!-- 6. OBYWATELSTWO -->
-        <text x="436" y="762" font-size="23" font-weight="700" fill="#1d2638">
-          6. OBYWATELSTWO / NATIONALITY
-        </text>
-        <text x="444" y="814" font-size="46" font-weight="800" fill="#141c2c">
-          ${nationality.toUpperCase()}
-        </text>
-      </g>
-
-      <!-- Hologram N / NOCTA w prawym dolnym rogu -->
-      <g clip-path="url(#holoClip)">
-        <rect x="1055" y="575" width="248" height="175" rx="26" fill="#dbe3f0"/>
-        <rect x="1055" y="575" width="248" height="175" rx="26" fill="url(#holoGrad)"/>
-        <g transform="translate(1144, 594)" fill="#2a3650" opacity="0.55">
-          <polygon points="0,0 18,0 18,78 0,78"/>
-          <polygon points="18,0 38,0 70,50 70,78 52,78 18,22"/>
-          <polygon points="52,0 70,0 70,78 52,78"/>
-        </g>
-        <text x="1179" y="728" text-anchor="middle"
-              font-family="Arial, Helvetica, sans-serif"
-              font-size="34" font-weight="800" letter-spacing="3"
-              fill="#222d44" opacity="0.65">
-          NOCTA
-        </text>
-        <rect x="1055" y="575" width="248" height="175" rx="26"
-              fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>
-      </g>
+      <!-- 7. TERMIN WAŻNOŚCI -->
+      <text x="64" y="726" class="label">7. TERMIN WAŻNOŚCI / EXPIRY DATE</text>
+      <text x="72" y="786" class="value-lg">${expiryDate}</text>
 
       <!-- 8. PODPIS POSIADACZA -->
-      <text x="900" y="726" font-family="Arial, Helvetica, sans-serif"
-            font-size="22" font-weight="700" fill="#1d2638">
-        8. PODPIS POSIADACZA / HOLDER'S SIGNATURE
-      </text>
-      <text x="1055" y="805" text-anchor="middle"
-            font-family="Georgia, 'Times New Roman', serif"
-            font-size="56" font-style="italic" fill="#182033">
-        ${fullName}
-      </text>
+      <text x="900" y="726" class="label">8. PODPIS POSIADACZA / HOLDER'S SIGNATURE</text>
+      <text x="1065" y="805" text-anchor="middle" class="sig">${fullName}</text>
+    </svg>
+  `);
 
-      <!-- Zewnętrzna ramka karty -->
-      <rect x="16" y="16" width="1368" height="868" rx="46"
-            fill="none" stroke="#9aa7bd" stroke-width="3" opacity="0.6"/>
-    </g>
-  </svg>`;
+  const avatarResized = await sharp(avatarCropped)
+    .resize(Math.round(width * 0.234), Math.round(height * 0.494))
+    .png()
+    .toBuffer();
 
-  return sharp(Buffer.from(svg)).png().toBuffer();
+  return sharp(basePath)
+    .composite([
+      {
+        input: avatarResized,
+        left: Math.round(width * 0.046),
+        top: Math.round(height * 0.242)
+      },
+      {
+        input: overlaySvg,
+        left: 0,
+        top: 0
+      }
+    ])
+    .png()
+    .toBuffer();
 }
+
 
 const commands = [
   new SlashCommandBuilder()
