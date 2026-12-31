@@ -97,19 +97,31 @@ async function generateCivilianId(data) {
 
     <defs>
       <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#101c31"/>
-        <stop offset="1" stop-color="#294d70"/>
+        <stop stop-color="#fff8fc"/>
+        <stop offset=".5" stop-color="#f4dce9"/>
+        <stop offset="1" stop-color="#e8c5d8"/>
       </linearGradient>
 
       <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#ffffff"/>
-        <stop offset="1" stop-color="#e6edf5"/>
+        <stop stop-color="#fffefe"/>
+        <stop offset=".55" stop-color="#fff6fa"/>
+        <stop offset="1" stop-color="#f4e3ed"/>
       </linearGradient>
 
-      <pattern id="pattern" width="35" height="35"
+      <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+        <stop stop-color="#d69ab9"/>
+        <stop offset=".5" stop-color="#f0c9dc"/>
+        <stop offset="1" stop-color="#bd83a5"/>
+      </linearGradient>
+
+      <pattern id="ornament" width="70" height="70"
                patternUnits="userSpaceOnUse">
-        <path d="M0 35 L35 0" stroke="#9bb5ce"
-              stroke-width="1" opacity=".16"/>
+        <path d="M35 3 C65 20 65 50 35 67
+                 C5 50 5 20 35 3Z"
+              fill="none" stroke="#d7a9c1"
+              stroke-width="1" opacity=".22"/>
+        <circle cx="35" cy="35" r="3"
+                fill="#d7a9c1" opacity=".3"/>
       </pattern>
 
       <clipPath id="portrait">
@@ -117,15 +129,24 @@ async function generateCivilianId(data) {
       </clipPath>
     </defs>
 
-    <rect width="1400" height="900" rx="35" fill="url(#background)"/>
-    <rect width="1400" height="900" rx="35" fill="url(#pattern)"/>
+    <!-- Różowo-perłowe tło -->
+    <rect width="1400" height="900" rx="35"
+          fill="url(#background)"/>
+
+    <rect width="1400" height="900" rx="35"
+          fill="url(#ornament)"/>
 
     <rect x="25" y="25" width="1350" height="850"
-          rx="28" fill="url(#panel)"/>
+          rx="28" fill="url(#panel)"
+          stroke="#d6a5bd" stroke-width="3"/>
+
+    <rect x="38" y="38" width="1324" height="824"
+          rx="23" fill="none"
+          stroke="#edc9da" stroke-width="2"/>
 
     <!-- Zdjęcie gracza -->
     <rect x="45" y="155" width="390" height="680"
-          rx="18" fill="#243d59"/>
+          rx="18" fill="#e7c8d9"/>
 
     <image href="data:image/png;base64,${avatar.toString("base64")}"
            x="45" y="155" width="390" height="680"
@@ -133,99 +154,136 @@ async function generateCivilianId(data) {
            clip-path="url(#portrait)"/>
 
     <rect x="45" y="155" width="390" height="680"
-          rx="18" fill="none" stroke="#9bb5ce" stroke-width="3"/>
+          rx="18" fill="none"
+          stroke="#c58eaa" stroke-width="4"/>
 
     <!-- Logo NOCTA -->
-    <text x="485" y="105" font-family="Arial"
-          font-size="66" font-weight="bold" fill="#173454">N</text>
+    <text x="485" y="105" font-family="Georgia"
+          font-size="68" font-weight="bold"
+          fill="#713e5b">N</text>
 
-    <text x="565" y="105" font-family="Arial"
+    <text x="565" y="105" font-family="Georgia"
           font-size="49" letter-spacing="5"
-          font-weight="bold" fill="#173454">NOCTA</text>
+          font-weight="bold" fill="#713e5b">NOCTA</text>
+
+    <path d="M485 125 H850"
+          stroke="url(#accent)" stroke-width="3"/>
 
     <text x="930" y="82" font-family="Arial"
           font-size="22" font-weight="bold"
-          fill="#173454">KARTA POSTACI RP</text>
+          fill="#713e5b">KARTA POSTACI RP</text>
 
     <text x="930" y="112" font-family="Arial"
-          font-size="17" fill="#647b93">ROLEPLAY CHARACTER CARD</text>
+          font-size="17" letter-spacing="1"
+          fill="#a16e89">ROLEPLAY CHARACTER CARD</text>
 
     <!-- Flaga Polski -->
-    <rect x="1280" y="45" width="65" height="38" fill="#fff"/>
-    <rect x="1280" y="64" width="65" height="19" fill="#dc3545"/>
     <rect x="1280" y="45" width="65" height="38"
-          fill="none" stroke="#aab7c5"/>
+          fill="#ffffff" stroke="#c58eaa"/>
+    <rect x="1280" y="64" width="65" height="19"
+          fill="#dc3545"/>
 
     <!-- Tytuł -->
-    <text x="485" y="160" font-family="Arial"
-          font-size="25" font-weight="bold"
-          fill="#173454">DOWÓD OSOBISTY</text>
+    <text x="485" y="175" font-family="Georgia"
+          font-size="27" font-weight="bold"
+          fill="#713e5b">DOWÓD OSOBISTY</text>
 
-    <text x="485" y="190" font-family="Arial"
-          font-size="19" fill="#647b93">IDENTITY CARD</text>
+    <text x="485" y="205" font-family="Arial"
+          font-size="18" letter-spacing="2"
+          fill="#a16e89">IDENTITY CARD</text>
 
-    <!-- Pałac Kultury: stylizowana ilustracja -->
-    <g transform="translate(900 205)" opacity=".22"
-       fill="#315574">
-      <path d="M0 180 L55 180 L55 120 L75 120 L75 95
-               L95 95 L95 65 L115 65 L115 20 L135 65
-               L155 65 L155 95 L175 95 L175 120
-               L195 120 L195 180 L250 180 L250 220 L0 220Z"/>
-      <path d="M115 20 L135 0 L155 20Z"/>
-      <path d="M125 0 V-25 H145 V0Z"/>
-      <path d="M20 180 V145 H45 V180 M205 180 V145 H230 V180"/>
-      <path d="M85 95 V65 H105 V95 M165 95 V65 H185 V95"/>
-      <path d="M110 220 V180 H150 V220Z"/>
+    <path d="M485 225 H1335"
+          stroke="#dfb3c9" stroke-width="2"/>
+
+    <!-- Ilustracja Pałacu Kultury -->
+    <g transform="translate(930 225)"
+       fill="#bd83a5" opacity=".24">
+      <path d="M0 180 H280 V220 H0Z"/>
+      <path d="M35 180 V125 H65 V180Z"/>
+      <path d="M65 125 V95 H95 V125Z"/>
+      <path d="M95 95 V60 H125 V95Z"/>
+      <path d="M125 60 V15 H155 V60Z"/>
+      <path d="M155 60 V95 H185 V60Z"/>
+      <path d="M185 95 V125 H215 V95Z"/>
+      <path d="M215 125 V180 H245 V125Z"/>
+      <path d="M125 15 L140 -5 L155 15Z"/>
+      <path d="M135 -5 V-35 H145 V-5Z"/>
+      <path d="M115 220 V180 H165 V220Z"/>
+      <path d="M45 145 H55 V165 H45Z"/>
+      <path d="M85 110 H95 V165 H85Z"/>
+      <path d="M185 110 H195 V165 H185Z"/>
+      <path d="M225 145 H235 V165 H225Z"/>
     </g>
 
     <!-- Dane -->
     <g font-family="Arial">
-      <text x="485" y="285" font-size="17"
-            letter-spacing="2" fill="#647b93">NAZWISKO / SURNAME</text>
-      <text x="485" y="330" font-size="35"
-            font-weight="bold" fill="#173454">${lastName}</text>
+      <text x="485" y="290" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        NAZWISKO / SURNAME
+      </text>
+      <text x="485" y="335" font-size="35"
+            font-weight="bold" fill="#713e5b">${lastName}</text>
 
-      <text x="485" y="390" font-size="17"
-            letter-spacing="2" fill="#647b93">IMIĘ / FIRST NAME</text>
-      <text x="485" y="435" font-size="35"
-            font-weight="bold" fill="#173454">${firstName}</text>
+      <path d="M485 350 H820" stroke="#e8c7d8"/>
 
-      <text x="485" y="495" font-size="17"
-            letter-spacing="2" fill="#647b93">DATA / DATE</text>
-      <text x="485" y="535" font-size="29"
-            fill="#173454">${escapeXml(data.birthDate)}</text>
+      <text x="485" y="395" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        IMIĘ / FIRST NAME
+      </text>
+      <text x="485" y="440" font-size="35"
+            font-weight="bold" fill="#713e5b">${firstName}</text>
 
-      <text x="790" y="495" font-size="17"
-            letter-spacing="2" fill="#647b93">PŁEĆ / SEX</text>
-      <text x="790" y="535" font-size="29"
-            fill="#173454">${escapeXml(data.gender)}</text>
+      <path d="M485 455 H820" stroke="#e8c7d8"/>
 
-      <text x="485" y="600" font-size="17"
-            letter-spacing="2" fill="#647b93">NUMER DOWODU / ID NUMBER</text>
-      <text x="485" y="640" font-size="29"
-            fill="#173454">${escapeXml(data.rpNumber)}</text>
+      <text x="485" y="500" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        DATA / DATE
+      </text>
+      <text x="485" y="540" font-size="29"
+            fill="#713e5b">${escapeXml(data.birthDate)}</text>
 
-      <text x="485" y="705" font-size="17"
-            letter-spacing="2" fill="#647b93">OBYWATELSTWO / NATIONALITY</text>
-      <text x="485" y="745" font-size="29"
-            fill="#173454">POLSKIE / POLISH</text>
+      <text x="790" y="500" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        PŁEĆ / SEX
+      </text>
+      <text x="790" y="540" font-size="29"
+            fill="#713e5b">${escapeXml(data.gender)}</text>
+
+      <path d="M485 560 H820" stroke="#e8c7d8"/>
+
+      <text x="485" y="610" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        NUMER DOWODU / ID NUMBER
+      </text>
+      <text x="485" y="650" font-size="29"
+            fill="#713e5b">${escapeXml(data.rpNumber)}</text>
+
+      <path d="M485 670 H820" stroke="#e8c7d8"/>
+
+      <text x="485" y="715" font-size="16"
+            letter-spacing="2" fill="#a16e89">
+        OBYWATELSTWO / NATIONALITY
+      </text>
+      <text x="485" y="755" font-size="29"
+            fill="#713e5b">POLSKIE / POLISH</text>
     </g>
 
     <!-- Podpis -->
-    <path d="M920 775 H1325" stroke="#8da3ba" stroke-width="2"/>
+    <path d="M920 775 H1325"
+          stroke="#c58eaa" stroke-width="2"/>
 
     <text x="920" y="815" font-family="Georgia"
           font-size="27" font-style="italic"
-          fill="#173454">${fullName}</text>
+          fill="#713e5b">${fullName}</text>
 
     <text x="920" y="845" font-family="Arial"
           font-size="13" letter-spacing="2"
-          fill="#647b93">PODPIS / SIGNATURE</text>
+          fill="#a16e89">PODPIS / SIGNATURE</text>
 
-    <!-- Oznaczenie fikcyjnej karty -->
+    <!-- Oznaczenie RP -->
     <text x="45" y="860" font-family="Arial"
           font-size="13" letter-spacing="2"
-          fill="#dbe8f5">NOCTA RP • DOKUMENT FIKCYJNY</text>
+          fill="#a16e89">NOCTA RP • DOKUMENT FIKCYJNY</text>
 
   </svg>`;
 
