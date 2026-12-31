@@ -90,168 +90,89 @@ async function generateCivilianId(data) {
       "'": "&apos;",
       '"': "&quot;"
     })[c]);
-const svg = `
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="1000" height="630" viewBox="0 0 1000 630">
 
-  <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#e8f1fc"/>
-      <stop offset=".5" stop-color="#f6eff5"/>
-      <stop offset="1" stop-color="#d5e5f7"/>
-    </linearGradient>
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="1000" height="630" viewBox="0 0 1000 630">
+    <defs>
+      <linearGradient id="bg" x2="1" y2="1">
+        <stop stop-color="#e4effb"/>
+        <stop offset="1" stop-color="#c5d9ef"/>
+      </linearGradient>
+      <pattern id="ornament" width="70" height="70" patternUnits="userSpaceOnUse">
+        <path d="M35 2 Q68 35 35 68 Q2 35 35 2"
+              fill="none" stroke="#7899bf" opacity=".3"/>
+      </pattern>
+      <clipPath id="portrait">
+        <rect x="65" y="150" width="280" height="350" rx="12"/>
+      </clipPath>
+    </defs>
 
-    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#f9fcff"/>
-      <stop offset=".5" stop-color="#b7cce8"/>
-      <stop offset="1" stop-color="#edf4fc"/>
-    </linearGradient>
+    <rect width="1000" height="630" rx="24" fill="url(#bg)"/>
+    <rect width="1000" height="630" rx="24" fill="url(#ornament)"/>
+    <rect x="15" y="15" width="970" height="600" rx="20"
+          fill="none" stroke="#6688b2" stroke-width="3"/>
 
-    <pattern id="ornaments" width="90" height="90"
-             patternUnits="userSpaceOnUse">
-      <path d="M45 3 C75 20 75 70 45 87
-               C15 70 15 20 45 3Z"
-            fill="none" stroke="#7898bf"
-            stroke-width="1.5" opacity=".22"/>
-      <path d="M3 45 C20 15 70 15 87 45
-               C70 75 20 75 3 45Z"
-            fill="none" stroke="#7898bf"
-            stroke-width="1.5" opacity=".22"/>
-      <circle cx="45" cy="45" r="5"
-              fill="none" stroke="#7898bf" opacity=".3"/>
-    </pattern>
+    <rect x="45" y="125" width="910" height="430" rx="18"
+          fill="#f8fbff" fill-opacity=".8"
+          stroke="#8ba8ca" stroke-width="2"/>
 
-    <clipPath id="portraitClip">
-      <rect x="65" y="165" width="275" height="320" rx="15"/>
-    </clipPath>
-  </defs>
+    <rect x="58" y="143" width="294" height="364" rx="15"
+          fill="#d5e4f4" stroke="#6688b2" stroke-width="4"/>
 
-  <rect width="1000" height="630" rx="28"
-        fill="url(#background)"/>
+    <image href="data:image/png;base64,${avatar.toString("base64")}"
+           x="-5" y="130" width="420" height="420"
+           preserveAspectRatio="xMidYMin slice"
+           clip-path="url(#portrait)"/>
 
-  <rect width="1000" height="630" rx="28"
-        fill="url(#ornaments)"/>
+    <text x="390" y="185" font-size="17" fill="#627c9f"
+          font-family="Arial" letter-spacing="3">NAZWISKO</text>
+    <text x="390" y="230" font-size="34" fill="#19375e"
+          font-family="Georgia" font-weight="bold">
+      ${escapeXml(data.lastName)}
+    </text>
 
-  <rect x="12" y="12" width="976" height="606"
-        rx="23" fill="none"
-        stroke="#718fb9" stroke-width="3"/>
+    <path d="M390 250 H915" stroke="#9bb2d0"/>
 
-  <rect x="22" y="22" width="956" height="586"
-        rx="19" fill="none"
-        stroke="#b0c5df" stroke-width="1.5"/>
+    <text x="390" y="290" font-size="17" fill="#627c9f"
+          font-family="Arial" letter-spacing="3">IMIĘ</text>
+    <text x="390" y="335" font-size="34" fill="#19375e"
+          font-family="Georgia" font-weight="bold">
+      ${escapeXml(data.firstName)}
+    </text>
 
-  <text x="55" y="78" font-size="57"
-        font-family="Georgia, serif"
-        font-weight="bold" letter-spacing="5"
-        fill="#19375e">NOCTA</text>
+    <path d="M390 355 H915" stroke="#9bb2d0"/>
 
-  <text x="58" y="108" font-size="17"
-        font-family="Arial" letter-spacing="5"
-        fill="#627c9f">CLASSIC</text>
+    <text x="390" y="400" font-size="17" fill="#627c9f"
+          font-family="Arial">DATA URODZENIA</text>
+    <text x="390" y="440" font-size="27" fill="#19375e"
+          font-family="Georgia">
+      ${escapeXml(data.birthDate)}
+    </text>
 
-  <text x="940" y="75" text-anchor="end"
-        font-size="18" letter-spacing="3"
-        font-family="Georgia, serif"
-        fill="#526b91">NOCTA ROLEPLAY</text>
+    <text x="675" y="400" font-size="17" fill="#627c9f"
+          font-family="Arial">NUMER RP</text>
+    <text x="675" y="440" font-size="27" fill="#19375e"
+          font-family="Georgia">
+      ${escapeXml(data.rpNumber)}
+    </text>
 
-  <path d="M45 130 Q500 105 955 130"
-        fill="none" stroke="#829fc5" stroke-width="2"/>
+    <path d="M390 465 H915" stroke="#9bb2d0"/>
 
-  <rect x="48" y="145" width="915" height="425"
-        rx="20" fill="#f8fbff" fill-opacity=".65"
-        stroke="#a1b7d5" stroke-width="2"/>
+    <text x="390" y="505" font-size="17" fill="#627c9f"
+          font-family="Arial">KONTO ROBLOX</text>
+    <text x="390" y="540" font-size="24" fill="#19375e"
+          font-family="Georgia">
+      ${escapeXml(data.robloxUsername)}
+    </text>
 
-  <!-- Portret -->
-  <rect x="58" y="158" width="289" height="334"
-        rx="18" fill="url(#frame)"
-        stroke="#718fb9" stroke-width="4"/>
+    <text x="500" y="590" text-anchor="middle"
+          font-size="13" fill="#526b91" font-family="Arial"
+          letter-spacing="2">KARTA POSTACI RP • DOKUMENT FIKCYJNY</text>
+  </svg>`;
 
-  <rect x="65" y="165" width="275" height="320"
-        rx="15" fill="#c7d9ed"/>
-
-  <image href="data:image/png;base64,${avatar.toString("base64")}"
-         x="-20" y="145" width="440" height="440"
-         preserveAspectRatio="xMidYMin slice"
-         clip-path="url(#portraitClip)"/>
-
-  <rect x="65" y="165" width="275" height="320"
-        rx="15" fill="none"
-        stroke="#718fb9" stroke-width="2"/>
-
-  <text x="202" y="520" text-anchor="middle"
-        font-size="17" letter-spacing="3"
-        font-family="Arial" fill="#526b91">
-    PORTRET POSTACI
-  </text>
-
-  <!-- Dane -->
-  <text x="390" y="190" font-size="16"
-        letter-spacing="3" font-family="Arial"
-        fill="#7185a4">NAZWISKO</text>
-
-  <text x="390" y="230" font-size="33"
-        font-family="Georgia, serif"
-        font-weight="bold" fill="#19375e">
-    ${escapeXml(data.lastName)}
-  </text>
-
-  <path d="M390 248 H920"
-        stroke="#a6bad5" stroke-width="1.5"/>
-
-  <text x="390" y="285" font-size="16"
-        letter-spacing="3" font-family="Arial"
-        fill="#7185a4">IMIĘ</text>
-
-  <text x="390" y="325" font-size="33"
-        font-family="Georgia, serif"
-        font-weight="bold" fill="#19375e">
-    ${escapeXml(data.firstName)}
-  </text>
-
-  <path d="M390 343 H920"
-        stroke="#a6bad5" stroke-width="1.5"/>
-
-  <text x="390" y="380" font-size="16"
-        letter-spacing="2" font-family="Arial"
-        fill="#7185a4">DATA URODZENIA</text>
-
-  <text x="390" y="418" font-size="27"
-        font-family="Georgia, serif" fill="#19375e">
-    ${escapeXml(data.birthDate)}
-  </text>
-
-  <text x="670" y="380" font-size="16"
-        letter-spacing="2" font-family="Arial"
-        fill="#7185a4">NUMER RP</text>
-
-  <text x="670" y="418" font-size="27"
-        font-family="Georgia, serif" fill="#19375e">
-    ${escapeXml(data.rpNumber)}
-  </text>
-
-  <path d="M390 440 H920"
-        stroke="#a6bad5" stroke-width="1.5"/>
-
-  <text x="390" y="478" font-size="16"
-        letter-spacing="2" font-family="Arial"
-        fill="#7185a4">KONTO ROBLOX</text>
-
-  <text x="390" y="515" font-size="25"
-        font-family="Georgia, serif" fill="#19375e">
-    ${escapeXml(data.robloxUsername)}
-  </text>
-
-  <text x="500" y="600" text-anchor="middle"
-        font-size="15" letter-spacing="5"
-        font-family="Georgia, serif" fill="#526b91">
-    NOCTA CLASSIC • PROFIL POSTACI
-  </text>
-
-</svg>`;
-
-   return sharp(Buffer.from(svg)).png().toBuffer();
+  return sharp(Buffer.from(svg)).png().toBuffer();
 }
-
 
 const commands = [
   new SlashCommandBuilder()
