@@ -538,6 +538,68 @@ app.post("/api/civilian-ids/:id/reject", requireAdmin, (req, res) => {
 
   res.json({ success: true });
 });
+// Usuwanie pojedynczego wniosku o dowód cywilny
+app.delete("/api/civilian-ids/applications/:id", requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Nieprawidłowe ID wniosku." });
+  }
+
+  const application = db.prepare(`
+    SELECT id, discord_id, first_name, last_name, status
+    FROM civilian_ids
+    WHERE id = ?
+  `).get(id);
+
+  if (!application) {
+    return res.status(404).json({ error: "Nie znaleziono wniosku." });
+  }
+
+  db.prepare(`
+    DELETE FROM civilian_ids
+    WHERE id = ?
+  `).run(id);
+
+  db.prepare(`
+    INSERT INTO audit_log (user_id, action, details)
+    VALUES (?, ?, ?)
+  `).run(
+    req.currentUser.id,
+    "Usunięcie wniosku o dowód",
+    `Wniosek ID ${id} (${application.first_name} ${application.last_name}, status: ${application.status})`
+  );
+
+  res.json({ success: true });
+});
+
+// Masowe usuwanie wniosków po statusie (np. Odrzucony lub Oczekuje)
+app.delete("/api/civilian-ids/applications", requireAdmin, (req, res) => {
+  const status = String(req.query.status || "").trim();
+  const allowedStatuses = ["Oczekuje", "Odrzucony"];
+
+  if (!allowedStatuses.includes(status)) {
+    return res.status(400).json({
+      error: "Podaj poprawny status: Oczekuje lub Odrzucony."
+    });
+  }
+
+  const info = db.prepare(`
+    DELETE FROM civilian_ids
+    WHERE status = ?
+  `).run(status);
+
+  db.prepare(`
+    INSERT INTO audit_log (user_id, action, details)
+    VALUES (?, ?, ?)
+  `).run(
+    req.currentUser.id,
+    "Masowe usuwanie wniosków",
+    `Status: ${status}, usunięto: ${info.changes}`
+  );
+
+  res.json({ success: true, deleted: info.changes });
+});
 app.get("/api/admin/users", requireAdmin, (req, res) => {
   const users = db.prepare(`
     SELECT id, username, display_name, role, blocked, created_at
