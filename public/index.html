@@ -1,0 +1,199 @@
+
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>NOCTA MDT</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">N</span>
+      <span>NOCTA <small>MDT</small></span>
+    </a>
+    <span class="status"><i></i> SYSTEM MDT</span>
+  </header>
+
+  <main>
+    <!-- LOGOWANIE -->
+    <section id="loginPanel" class="login-layout">
+      <div class="intro">
+        <div class="eyebrow">EMERGENCY SERVICES • ROLEPLAY</div>
+        <h1>Centrum<br><span>operacyjne.</span></h1>
+        <p>Bezpieczny dostęp do systemu NOCTA MDT.</p>
+        <div class="feature"><b>01</b><span>Weryfikacja Discord</span></div>
+        <div class="feature"><b>02</b><span>Jednorazowy kod DM</span></div>
+        <div class="feature"><b>03</b><span>Dostęp dla członków serwera</span></div>
+      </div>
+
+      <div class="login-card">
+        <div class="card-icon">✦</div>
+        <div class="eyebrow">PANEL UŻYTKOWNIKA</div>
+        <h2>Zaloguj się</h2>
+        <p class="muted">Potwierdź dostęp przez Discord.</p>
+
+        <form id="requestForm">
+          <label for="discordId">DISCORD USER ID</label>
+          <input id="discordId" name="discordId"
+            inputmode="numeric" autocomplete="off"
+            placeholder="Twój Discord ID" required>
+          <button type="submit" id="sendButton">
+            Wyślij kod na Discord →
+          </button>
+        </form>
+
+        <form id="verifyForm" class="hidden">
+          <label for="code">JEDNORAZOWY KOD</label>
+          <input id="code" name="code" inputmode="numeric"
+            maxlength="6" placeholder="Wpisz 6 cyfr" required>
+          <button type="submit">Potwierdź kod →</button>
+          <button type="button" class="back-button" id="backButton">Wróć</button>
+        </form>
+
+        <div id="notice" class="notice" role="status"></div>
+        <div class="fineprint">Kod ważny 5 minut. Nie udostępniaj go nikomu.</div>
+      </div>
+    </section>
+
+    <!-- PANEL MDT -->
+    <section id="dashboard" class="dashboard hidden">
+
+      <div class="eyebrow">NOCTA POLICE DEPARTMENT</div>
+      <h1>Centrum <span>dowodzenia.</span></h1>
+      <p class="muted" id="welcomeText"></p>
+
+      <div class="dash-grid">
+        <div class="dash-tile">
+          <span>STATUS</span>
+          <strong>Połączono</strong>
+        </div>
+        <div class="dash-tile">
+          <span>LOGOWANIE</span>
+          <strong>Discord DM</strong>
+        </div>
+        <div class="dash-tile">
+          <span>MODUŁ</span>
+          <strong>Police MDT</strong>
+        </div>
+      </div>
+
+      <!-- NAWIGACJA -->
+      <div class="mdt-navigation">
+        <button type="button" data-page="home">Centrum</button>
+        <button type="button" data-page="persons">Baza osób</button>
+        <button type="button" data-page="vehicles">Pojazdy</button>
+        <button type="button" data-page="tickets">Mandaty</button>
+        <button type="button" data-page="arrests">Zatrzymania</button>
+        <button type="button" data-page="calls">Zgłoszenia</button>
+        <button type="button" data-page="patrols">Patrole</button>
+        <button type="button" data-page="users" id="usersNav" class="hidden">
+Użytkownicy</button>
+<button type="button" data-page="civilian-ids" id="civilianIdsNav" class="hidden">Dowody cywilne</button>
+      </div>
+
+      <!-- CENTRUM -->
+      <section id="page-home" class="mdt-page">
+        <h2>Centrum operacyjne</h2>
+        <p class="muted">Wybierz moduł z menu, aby rozpocząć pracę.</p>
+      </section>
+
+      <!-- BAZA OSÓB -->
+      <section id="page-persons" class="mdt-page hidden">
+        <h2>Baza osób</h2>
+        <p class="muted">Wyszukiwanie i kartoteki postaci roleplay.</p>
+
+        <label for="personSearch">WYSZUKAJ OSOBĘ</label>
+        <input id="personSearch" placeholder="Imię i nazwisko">
+
+        <button type="button" id="searchPersons">Szukaj</button>
+
+        <div id="personsList"></div>
+
+        <h3>Dodaj nową kartotekę</h3>
+
+        <form id="personForm">
+          <label for="personName">IMIĘ I NAZWISKO POSTACI</label>
+          <input id="personName" maxlength="100" required>
+
+          <label for="personBirth">DATA URODZENIA</label>
+          <input id="personBirth" type="date">
+
+          <label for="personDescription">OPIS</label>
+          <textarea id="personDescription" rows="3"></textarea>
+
+          <label for="personNotes">NOTATKI SŁUŻBOWE</label>
+          <textarea id="personNotes" rows="3"></textarea>
+
+          <button type="submit">Zapisz kartotekę</button>
+        </form>
+
+        <div id="personNotice" class="notice"></div>
+      </section>
+
+      <!-- POJAZDY -->
+      <section id="page-vehicles" class="mdt-page hidden">
+        <h2>Rejestr pojazdów</h2>
+        <p class="muted">Moduł rejestracji pojazdów.</p>
+        <div id="vehiclesList"></div>
+      </section>
+
+      <!-- MANDATY -->
+      <section id="page-tickets" class="mdt-page hidden">
+        <h2>Mandaty</h2>
+        <p class="muted">Rejestr mandatów i wykroczeń.</p>
+        <div id="ticketsList"></div>
+      </section>
+
+      <!-- ZATRZYMANIA -->
+      <section id="page-arrests" class="mdt-page hidden">
+        <h2>Zatrzymania</h2>
+        <p class="muted">Dokumentacja zatrzymań postaci.</p>
+        <div id="arrestsList"></div>
+      </section>
+
+      <!-- ZGŁOSZENIA -->
+      <section id="page-calls" class="mdt-page hidden">
+        <h2>Dispatch</h2>
+        <p class="muted">Centrum obsługi zgłoszeń.</p>
+        <div id="callsList"></div>
+      </section>
+
+      <!-- PATROLE -->
+      <section id="page-patrols" class="mdt-page hidden">
+        <h2>Patrole</h2>
+        <p class="muted">Jednostki i statusy służbowe.</p>
+        <div id="patrolsList"></div>
+      </section>
+
+     
+      <!-- UŻYTKOWNICY -->
+<section id="page-users" class="mdt-page hidden">
+  <h2>Użytkownicy</h2>
+  <p class="muted">Zarządzanie dostępem do NOCTA MDT.</p>
+  <div id="usersList"></div>
+</section>
+
+<!-- DOWODY CYWILNE -->
+<section id="page-civilian-ids" class="mdt-page hidden">
+  <div class="eyebrow">ADMINISTRACJA</div>
+  <h2>Dowody cywilne</h2>
+  <p class="muted">Tutaj będą wyświetlane wnioski o wydanie dowodów cywilnych.</p>
+  <div id="civilianIdsList">Ładowanie wniosków...</div>
+</section>
+      <button id="logoutButton" class="secondary">Wyloguj się</button>
+    </section>
+  </main>
+
+  <footer>
+    NOCTA MDT <span>•</span> COMMUNITY ROLEPLAY SYSTEM
+  </footer>
+
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

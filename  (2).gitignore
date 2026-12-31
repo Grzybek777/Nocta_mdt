@@ -1,0 +1,6 @@
+.env
+node_modules/
+nocta.db
+*.db
+*.sqlite
+*.sqlite3
