@@ -1,3 +1,8 @@
-node_modules/
 .env
-.DS_Store
+node_modules/
+nocta.db
+nocta.db-shm
+nocta.db-wal
+*.db
+*.sqlite
+*.sqlite3
