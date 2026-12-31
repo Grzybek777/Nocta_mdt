@@ -90,118 +90,154 @@ async function generateCivilianId(data) {
       "'": "&apos;",
       '"': "&quot;"
     })[c]);
-
- const svg = `
+const svg = `
 <svg xmlns="http://www.w3.org/2000/svg"
      width="1000" height="630" viewBox="0 0 1000 630">
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#dce8f8"/>
-      <stop offset="0.5" stop-color="#f4eaf0"/>
-      <stop offset="1" stop-color="#d9e7f7"/>
+      <stop stop-color="#dceafa"/>
+      <stop offset=".48" stop-color="#f2eaf1"/>
+      <stop offset="1" stop-color="#d7e5f6"/>
     </linearGradient>
 
-    <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#b9cde8"/>
-      <stop offset="1" stop-color="#dce6f4"/>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f8fbff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#dce8f7" stop-opacity=".55"/>
     </linearGradient>
 
-    <pattern id="lines" width="70" height="70" patternUnits="userSpaceOnUse">
-      <path d="M0 70 L70 0 M-20 50 L20 10 M50 90 L90 50"
-            fill="none" stroke="#7894bd" stroke-width="1" opacity=".16"/>
-      <circle cx="35" cy="35" r="2" fill="#7894bd" opacity=".2"/>
+    <pattern id="ornament" width="100" height="100"
+             patternUnits="userSpaceOnUse">
+      <path d="M50 0 C75 25 75 75 50 100
+               C25 75 25 25 50 0Z"
+            fill="none" stroke="#718fb9"
+            stroke-width="1.5" opacity=".22"/>
+      <path d="M0 50 C25 25 75 25 100 50
+               C75 75 25 75 0 50Z"
+            fill="none" stroke="#718fb9"
+            stroke-width="1.5" opacity=".22"/>
+      <circle cx="50" cy="50" r="8"
+              fill="none" stroke="#718fb9" opacity=".25"/>
     </pattern>
 
     <clipPath id="photoClip">
-      <rect x="45" y="145" width="260" height="285" rx="20"/>
+      <rect x="55" y="170" width="265" height="300" rx="14"/>
     </clipPath>
   </defs>
 
-  <rect width="1000" height="630" rx="30" fill="url(#bg)"/>
-  <rect width="1000" height="630" rx="30" fill="url(#lines)"/>
+  <rect width="1000" height="630" rx="28" fill="url(#bg)"/>
+  <rect width="1000" height="630" rx="28"
+        fill="url(#ornament)"/>
+
   <rect x="12" y="12" width="976" height="606"
-        rx="26" fill="none" stroke="#7894bd" stroke-width="3"/>
+        rx="23" fill="none"
+        stroke="#718fb9" stroke-width="3"/>
 
-  <text x="48" y="78" font-size="55" font-weight="bold"
-        font-family="Arial" fill="#142b4d">NOCTA</text>
+  <rect x="22" y="22" width="956" height="586"
+        rx="18" fill="none"
+        stroke="#a9bdd9" stroke-width="1.5"/>
 
-  <text x="50" y="108" font-size="19"
-        font-family="Arial" fill="#526b91">
-    PROFIL POSTACI
-  </text>
+  <path d="M35 125 Q250 95 500 125 T965 125"
+        fill="none" stroke="#829fc5" stroke-width="2"/>
 
-  <text x="860" y="70" font-size="20" font-weight="bold"
-        text-anchor="middle" font-family="Arial" fill="#243e65">
-    NOCTA
-  </text>
+  <text x="55" y="77" font-size="58"
+        font-weight="bold" letter-spacing="5"
+        font-family="Georgia, serif"
+        fill="#19375e">NOCTA</text>
 
-  <path d="M790 95 Q850 55 910 95 T1030 95"
-        fill="none" stroke="#829fc5" stroke-width="3" opacity=".5"/>
+  <text x="58" y="105" font-size="18"
+        letter-spacing="4"
+        font-family="Arial"
+        fill="#526b91">CLASSIC</text>
 
-  <rect x="45" y="145" width="260" height="285"
-        rx="20" fill="url(#photo)"/>
+  <text x="920" y="76" font-size="17"
+        text-anchor="end" letter-spacing="2"
+        font-family="Georgia, serif"
+        fill="#526b91">NOCTA RP</text>
+
+  <circle cx="920" cy="98" r="5" fill="#829fc5"/>
+  <circle cx="900" cy="98" r="5" fill="#829fc5"/>
+  <circle cx="880" cy="98" r="5" fill="#829fc5"/>
+
+  <rect x="42" y="145" width="925" height="420"
+        rx="20" fill="url(#panel)"
+        stroke="#91a9cb" stroke-width="2"/>
+
+  <rect x="55" y="170" width="265" height="300"
+        rx="14" fill="#c6d8ed"
+        stroke="#718fb9" stroke-width="3"/>
 
   <image href="data:image/png;base64,${avatar.toString("base64")}"
-         x="45" y="145" width="260" height="285"
+         x="55" y="170" width="265" height="300"
          preserveAspectRatio="xMidYMid meet"
          clip-path="url(#photoClip)"/>
 
-  <text x="350" y="170" font-size="18"
-        font-family="Arial" fill="#526b91">NAZWISKO</text>
+  <rect x="55" y="170" width="265" height="300"
+        rx="14" fill="none"
+        stroke="#718fb9" stroke-width="3"/>
 
-  <text x="350" y="210" font-size="32"
-        font-weight="bold" font-family="Arial" fill="#172c50">
-    ${escapeXml(data.lastName)}
-  </text>
+  <text x="350" y="190" font-size="17"
+        letter-spacing="3" font-family="Arial"
+        fill="#647c9e">NAZWISKO</text>
 
-  <text x="350" y="265" font-size="18"
-        font-family="Arial" fill="#526b91">IMIĘ</text>
+  <text x="350" y="230" font-size="34"
+        font-weight="bold" font-family="Georgia, serif"
+        fill="#19375e">${escapeXml(data.lastName)}</text>
 
-  <text x="350" y="305" font-size="32"
-        font-weight="bold" font-family="Arial" fill="#172c50">
-    ${escapeXml(data.firstName)}
-  </text>
+  <path d="M350 248 H920"
+        stroke="#9aafcc" stroke-width="1.5"/>
 
-  <text x="350" y="360" font-size="18"
-        font-family="Arial" fill="#526b91">DATA URODZENIA</text>
+  <text x="350" y="285" font-size="17"
+        letter-spacing="3" font-family="Arial"
+        fill="#647c9e">IMIĘ</text>
 
-  <text x="350" y="400" font-size="27"
-        font-family="Arial" fill="#172c50">
-    ${escapeXml(data.birthDate)}
-  </text>
+  <text x="350" y="325" font-size="34"
+        font-weight="bold" font-family="Georgia, serif"
+        fill="#19375e">${escapeXml(data.firstName)}</text>
 
-  <text x="350" y="455" font-size="18"
-        font-family="Arial" fill="#526b91">NUMER RP</text>
+  <path d="M350 343 H920"
+        stroke="#9aafcc" stroke-width="1.5"/>
 
-  <text x="350" y="495" font-size="27"
-        font-family="Arial" fill="#172c50">
-    ${escapeXml(data.rpNumber)}
-  </text>
+  <text x="350" y="380" font-size="17"
+        letter-spacing="2" font-family="Arial"
+        fill="#647c9e">DATA URODZENIA</text>
 
-  <text x="45" y="485" font-size="18"
-        font-family="Arial" fill="#526b91">KONTO ROBLOX</text>
+  <text x="350" y="416" font-size="27"
+        font-family="Georgia, serif"
+        fill="#19375e">${escapeXml(data.birthDate)}</text>
 
-  <text x="45" y="520" font-size="23"
-        font-family="Arial" fill="#172c50">
-    ${escapeXml(data.robloxUsername)}
-  </text>
+  <text x="650" y="380" font-size="17"
+        letter-spacing="2" font-family="Arial"
+        fill="#647c9e">NUMER RP</text>
 
-  <text x="45" y="555" font-size="18"
-        font-family="Arial" fill="#526b91">
-    OBYWATELSTWO RP: POLSKIE
-  </text>
+  <text x="650" y="416" font-size="27"
+        font-family="Georgia, serif"
+        fill="#19375e">${escapeXml(data.rpNumber)}</text>
 
-  <rect x="35" y="575" width="930" height="35"
-        rx="10" fill="#243d64"/>
+  <path d="M350 438 H920"
+        stroke="#9aafcc" stroke-width="1.5"/>
 
-  <text x="500" y="599" text-anchor="middle"
-        font-size="17" font-weight="bold"
-        font-family="Arial" fill="#ffffff">
-    NOCTA
-  </text>
+  <text x="350" y="475" font-size="17"
+        letter-spacing="2" font-family="Arial"
+        fill="#647c9e">KONTO ROBLOX</text>
+
+  <text x="350" y="510" font-size="25"
+        font-family="Georgia, serif"
+        fill="#19375e">${escapeXml(data.robloxUsername)}</text>
+
+  <text x="350" y="540" font-size="15"
+        letter-spacing="2" font-family="Arial"
+        fill="#647c9e">PROFIL POSTACI • NOCTA RP</text>
+
+  <path d="M55 585 Q250 565 500 585 T945 585"
+        fill="none" stroke="#829fc5" stroke-width="2"/>
+
+  <text x="500" y="600" text-anchor="middle"
+        font-size="15" letter-spacing="4"
+        font-family="Georgia, serif"
+        fill="#526b91">NOCTA CLASSIC</text>
 </svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
+   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
 
