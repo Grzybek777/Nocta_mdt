@@ -175,25 +175,49 @@ app.get("/api/me", (req, res) => {
   });
 });
 app.get("/roblox/login", (req, res) => {
-console.log("ROBLOX LOGIN REQUEST:", req.method, req.originalUrl.split("?")[0]);
   const ticket = String(req.query.ticket || "");
-console.log("Roblox ticket diagnostic:", {
-  length: ticket.length,
-  validFormat: /^[a-f0-9]{64}$/.test(ticket)
-});
 
   if (!/^[a-f0-9]{64}$/.test(ticket)) {
     return res.status(400).send("Nieprawidłowy link.");
   }
 
   const application = pendingRobloxOAuth.get(ticket);
-console.log("Roblox ticket lookup:", {
-  found: Boolean(application),
-  expired: application ? application.expiresAt < Date.now() : null
-});
 
   if (!application || application.expiresAt < Date.now()) {
-    pendingRobloxOAuth.delete(ticket);
+    return res.status(400).send("Link wygasł lub został już wykorzystany.");
+  }
+
+  res.setHeader("Cache-Control", "no-store");
+
+  res.send(`
+    <!doctype html>
+    <html lang="pl">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>NOCTA MDT</title>
+    </head>
+    <body>
+      <h1>NOCTA MDT</h1>
+      <p>Aby kontynuować, połącz swoje konto Roblox.</p>
+      <form method="POST" action="/roblox/start?ticket=${ticket}">
+        <button type="submit">Połącz konto Roblox</button>
+      </form>
+    </body>
+    </html>
+  `);
+});
+
+app.post("/roblox/start", (req, res) => {
+  const ticket = String(req.query.ticket || "");
+
+  if (!/^[a-f0-9]{64}$/.test(ticket)) {
+    return res.status(400).send("Nieprawidłowy link.");
+  }
+
+  const application = pendingRobloxOAuth.get(ticket);
+
+  if (!application || application.expiresAt < Date.now()) {
     return res.status(400).send("Link wygasł lub został już wykorzystany.");
   }
 
