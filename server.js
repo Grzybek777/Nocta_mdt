@@ -95,145 +95,192 @@ async function generateCivilianId(data) {
        width="1200" height="760" viewBox="0 0 1200 760">
 
     <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#dceafa"/>
-        <stop offset=".48" stop-color="#f4f7fc"/>
-        <stop offset="1" stop-color="#b9d0eb"/>
+      <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#101e36"/>
+        <stop offset=".55" stop-color="#263f60"/>
+        <stop offset="1" stop-color="#7895b6"/>
       </linearGradient>
 
-      <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
-        <stop stop-color="#ffffff" stop-opacity=".96"/>
-        <stop offset="1" stop-color="#eaf2fc" stop-opacity=".94"/>
+      <linearGradient id="light" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#f8fbff"/>
+        <stop offset="1" stop-color="#d5e4f4"/>
       </linearGradient>
 
-      <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#527eae"/>
-        <stop offset=".5" stop-color="#8baed3"/>
-        <stop offset="1" stop-color="#426995"/>
+      <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#91b5dc"/>
+        <stop offset="1" stop-color="#334e70"/>
       </linearGradient>
 
-      <pattern id="ornament" width="100" height="100"
+      <pattern id="texture" width="48" height="48"
                patternUnits="userSpaceOnUse">
-        <path d="M50 3 C85 20 85 80 50 97
-                 C15 80 15 20 50 3Z"
-              fill="none" stroke="#6489b5"
-              stroke-width="1.5" opacity=".22"/>
-        <path d="M3 50 C20 15 80 15 97 50
-                 C80 85 20 85 3 50Z"
-              fill="none" stroke="#6489b5"
-              stroke-width="1.5" opacity=".22"/>
-        <circle cx="50" cy="50" r="7"
-                fill="none" stroke="#6489b5" opacity=".3"/>
+        <path d="M0 24 L24 0 L48 24 L24 48Z"
+              fill="none" stroke="#d6e5f7"
+              stroke-width=".8" opacity=".12"/>
+        <circle cx="24" cy="24" r="3"
+                fill="#d6e5f7" opacity=".2"/>
       </pattern>
 
       <clipPath id="portrait">
-        <rect x="76" y="115" width="390" height="490" rx="20"/>
+        <rect x="65" y="65" width="470" height="630" rx="26"/>
       </clipPath>
 
-      <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-        <feGaussianBlur stdDeviation="12"/>
+      <filter id="shadow" x="-30%" y="-30%"
+              width="160%" height="160%">
+        <feGaussianBlur stdDeviation="16"/>
       </filter>
     </defs>
 
-    <rect width="1200" height="760" rx="32" fill="url(#bg)"/>
-    <rect width="1200" height="760" rx="32" fill="url(#ornament)"/>
+    <!-- Tło -->
+    <rect width="1200" height="760" rx="34" fill="url(#base)"/>
+    <rect width="1200" height="760" rx="34" fill="url(#texture)"/>
 
-    <rect x="18" y="18" width="1164" height="724" rx="27"
-          fill="none" stroke="#527ba9" stroke-width="4"/>
+    <circle cx="1080" cy="80" r="270"
+            fill="#a9c7e9" opacity=".08"/>
+    <circle cx="1080" cy="80" r="210"
+            fill="none" stroke="#d9e8fa"
+            stroke-width="2" opacity=".15"/>
 
-    <rect x="29" y="29" width="1142" height="702" rx="22"
-          fill="none" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="50" cy="730" r="240"
+            fill="#a9c7e9" opacity=".08"/>
 
-    <rect x="48" y="48" width="1104" height="664" rx="25"
-          fill="#ffffff" fill-opacity=".38"
-          stroke="#9bb6d5" stroke-width="2"/>
+    <!-- Dekoracyjne linie -->
+    <path d="M570 0 L900 760"
+          stroke="#d9e8fa" stroke-width="2" opacity=".1"/>
+    <path d="M650 0 L980 760"
+          stroke="#d9e8fa" stroke-width="1" opacity=".1"/>
 
-    <path d="M48 120 Q600 75 1152 120"
-          fill="none" stroke="#7f9fc4" stroke-width="2"/>
+    <!-- Panel główny -->
+    <rect x="45" y="45" width="1110" height="670"
+          rx="32" fill="#071326" opacity=".35"
+          filter="url(#shadow)"/>
 
-    <rect x="55" y="82" width="1090" height="595" rx="25"
-          fill="#567da9" opacity=".16" filter="url(#shadow)"/>
+    <rect x="45" y="45" width="1110" height="670"
+          rx="32" fill="url(#light)"
+          stroke="#d9e8fa" stroke-width="3"/>
 
-    <rect x="55" y="82" width="1090" height="595" rx="25"
-          fill="url(#panel)" stroke="#a4bbd7" stroke-width="2"/>
-
-    <!-- Portret -->
-    <rect x="65" y="104" width="412" height="512" rx="25"
-          fill="#7898bc" opacity=".3"/>
-
-    <rect x="72" y="110" width="398" height="502" rx="22"
-          fill="url(#blue)"/>
-
-    <rect x="82" y="120" width="378" height="482" rx="17"
-          fill="#d9e7f6"/>
+    <!-- Lewy panel portretu -->
+    <rect x="60" y="60" width="480" height="640"
+          rx="27" fill="url(#photo)"/>
 
     <image href="data:image/png;base64,${avatar.toString("base64")}"
-           x="48" y="105" width="440" height="510"
+           x="45" y="60" width="510" height="640"
            preserveAspectRatio="xMidYMin slice"
            clip-path="url(#portrait)"/>
 
-    <rect x="76" y="115" width="390" height="490" rx="20"
-          fill="none" stroke="#ffffff" stroke-width="3"/>
+    <rect x="65" y="65" width="470" height="630"
+          rx="26" fill="none"
+          stroke="#ffffff" stroke-width="3"
+          opacity=".85"/>
 
-    <rect x="86" y="125" width="370" height="470" rx="15"
-          fill="none" stroke="#527ba9" stroke-width="1.5"/>
+    <!-- Geometryczne zdobienia portretu -->
+    <path d="M65 190 V65 H190"
+          fill="none" stroke="#dceafa"
+          stroke-width="5" opacity=".8"/>
 
-    <!-- Dane -->
-    <text x="525" y="160" font-family="Arial"
-          font-size="17" letter-spacing="4"
-          fill="#7189a7">NAZWISKO</text>
+    <path d="M410 695 H535 V570"
+          fill="none" stroke="#dceafa"
+          stroke-width="5" opacity=".8"/>
 
-    <text x="525" y="211" font-family="Georgia"
-          font-size="43" font-weight="bold"
-          fill="#18385e">${escapeXml(data.lastName)}</text>
+    <path d="M65 520 L150 435"
+          stroke="#ffffff" stroke-width="2"
+          opacity=".25"/>
 
-    <path d="M525 235 H1095" stroke="#b3c6dd" stroke-width="2"/>
+    <!-- Prawa część -->
+    <path d="M570 95 H1100"
+          stroke="#9bb6d5" stroke-width="2"/>
 
-    <text x="525" y="285" font-family="Arial"
-          font-size="17" letter-spacing="4"
-          fill="#7189a7">IMIĘ</text>
+    <circle cx="585" cy="95" r="5" fill="#547ba8"/>
+    <circle cx="1100" cy="95" r="5" fill="#547ba8"/>
 
-    <text x="525" y="336" font-family="Georgia"
-          font-size="43" font-weight="bold"
-          fill="#18385e">${escapeXml(data.firstName)}</text>
+    <!-- Nazwisko -->
+    <text x="590" y="145"
+          font-family="Arial" font-size="17"
+          letter-spacing="4" fill="#7189a7">
+      NAZWISKO
+    </text>
 
-    <path d="M525 360 H1095" stroke="#b3c6dd" stroke-width="2"/>
+    <text x="590" y="205"
+          font-family="Georgia" font-size="45"
+          font-weight="bold" fill="#172f50">
+      ${escapeXml(data.lastName)}
+    </text>
 
-    <text x="525" y="412" font-family="Arial"
-          font-size="17" letter-spacing="3"
-          fill="#7189a7">DATA URODZENIA</text>
+    <!-- Imię -->
+    <text x="590" y="270"
+          font-family="Arial" font-size="17"
+          letter-spacing="4" fill="#7189a7">
+      IMIĘ
+    </text>
 
-    <text x="525" y="455" font-family="Georgia"
-          font-size="30" fill="#24466e">
+    <text x="590" y="330"
+          font-family="Georgia" font-size="45"
+          font-weight="bold" fill="#172f50">
+      ${escapeXml(data.firstName)}
+    </text>
+
+    <!-- Ozdobny separator -->
+    <path d="M590 355 H1100"
+          stroke="#a9bfd9" stroke-width="2"/>
+
+    <path d="M590 355 l10 -6 l10 6 l-10 6Z"
+          fill="#6486ae"/>
+
+    <!-- Pola informacyjne -->
+    <rect x="575" y="390" width="250" height="115"
+          rx="15" fill="#e2ecf8"
+          stroke="#bdcde0" stroke-width="1.5"/>
+
+    <rect x="845" y="390" width="250" height="115"
+          rx="15" fill="#e2ecf8"
+          stroke="#bdcde0" stroke-width="1.5"/>
+
+    <text x="595" y="425"
+          font-family="Arial" font-size="14"
+          letter-spacing="2" fill="#7189a7">
+      DATA URODZENIA
+    </text>
+
+    <text x="595" y="470"
+          font-family="Georgia" font-size="28"
+          fill="#1c3c62">
       ${escapeXml(data.birthDate)}
     </text>
 
-    <text x="825" y="412" font-family="Arial"
-          font-size="17" letter-spacing="3"
-          fill="#7189a7">NUMER RP</text>
+    <text x="865" y="425"
+          font-family="Arial" font-size="14"
+          letter-spacing="2" fill="#7189a7">
+      NUMER RP
+    </text>
 
-    <text x="825" y="455" font-family="Georgia"
-          font-size="30" fill="#24466e">
+    <text x="865" y="470"
+          font-family="Georgia" font-size="28"
+          fill="#1c3c62">
       ${escapeXml(data.rpNumber)}
     </text>
 
-    <path d="M525 485 H1095" stroke="#b3c6dd" stroke-width="2"/>
+    <!-- Konto -->
+    <rect x="575" y="530" width="520" height="110"
+          rx="15" fill="#e2ecf8"
+          stroke="#bdcde0" stroke-width="1.5"/>
 
-    <text x="525" y="535" font-family="Arial"
-          font-size="17" letter-spacing="3"
-          fill="#7189a7">KONTO ROBLOX</text>
+    <text x="595" y="570"
+          font-family="Arial" font-size="14"
+          letter-spacing="2" fill="#7189a7">
+      KONTO ROBLOX
+    </text>
 
-    <text x="525" y="580" font-family="Georgia"
-          font-size="27" fill="#24466e">
+    <text x="595" y="612"
+          font-family="Georgia" font-size="29"
+          fill="#1c3c62">
       ${escapeXml(data.robloxUsername)}
     </text>
 
-    <!-- Oznaczenie fikcyjnego profilu -->
-    <text x="600" y="700" text-anchor="middle"
-          font-family="Arial" font-size="15"
-          letter-spacing="3" fill="#526f91">
-      FIKCYJNY PROFIL POSTACI ROLEPLAY
-    </text>
+    <!-- Dolne zdobienie -->
+    <path d="M575 665 H1095"
+          stroke="#9bb6d5" stroke-width="1.5"/>
+
+    <circle cx="585" cy="665" r="4" fill="#547ba8"/>
+    <circle cx="1095" cy="665" r="4" fill="#547ba8"/>
 
   </svg>`;
 
