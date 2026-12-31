@@ -90,28 +90,6 @@ async function generateCivilianId(data) {
       "'": "&apos;",
       '"': "&quot;"
     })[c]);
-   return sharp(Buffer.from(svg)).png().toBuffer();
-}
-
-
-const commands = [
-  new SlashCommandBuilder()
-    .setName("dowod")
-    .setDescription("System dowodów cywilnych")
-    .addSubcommand(subcommand =>
-      subcommand
-        .setName("wyrob")
-        .setDescription("Złóż wniosek o dowód cywilny RP")
-    )
-    ].map(command => command.toJSON());
-
-const DEFAULT_ROLE = "Funkcjonariusz";
-const ROLES = [
-  "Administrator",
-  "Dowódca",
-  "Funkcjonariusz"
-];
-
 const svg = `
 <svg xmlns="http://www.w3.org/2000/svg"
      width="1000" height="630" viewBox="0 0 1000 630">
@@ -270,6 +248,29 @@ const svg = `
   </text>
 
 </svg>`;
+
+   return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+
+const commands = [
+  new SlashCommandBuilder()
+    .setName("dowod")
+    .setDescription("System dowodów cywilnych")
+    .addSubcommand(subcommand =>
+      subcommand
+        .setName("wyrob")
+        .setDescription("Złóż wniosek o dowód cywilny RP")
+    )
+    ].map(command => command.toJSON());
+
+const DEFAULT_ROLE = "Funkcjonariusz";
+const ROLES = [
+  "Administrator",
+  "Dowódca",
+  "Funkcjonariusz"
+];
+
   
 function requireLogin(req, res, next) {
   if (!req.session.user) {
