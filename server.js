@@ -99,205 +99,240 @@ async function generateCivilianId(data) {
   const lastName = escapeXml(data.lastName);
   const fullName = `${firstName} ${lastName}`.trim();
   const birthDate = escapeXml(data.birthDate);
+  const expiryDate = escapeXml(data.expiryDate || "12.05.2035");
   const gender = escapeXml(normalizeGender(data.gender));
   const rpNumber = escapeXml(data.rpNumber);
+  const nationality = escapeXml(data.nationality || "NOCTA");
 
   const svg = `
   <svg xmlns="http://www.w3.org/2000/svg"
        width="1400" height="900" viewBox="0 0 1400 900">
 
     <defs>
-      <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fff8fc"/>
-        <stop offset="50%" stop-color="#f4dce9"/>
-        <stop offset="100%" stop-color="#e8c5d8"/>
+      <!-- Jasne, giloszowe tło jak na górnym dowodzie -->
+      <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="0.85">
+        <stop offset="0%" stop-color="#c9d3e3"/>
+        <stop offset="35%" stop-color="#e5e8f1"/>
+        <stop offset="68%" stop-color="#cfd6e8"/>
+        <stop offset="100%" stop-color="#b8c4dc"/>
       </linearGradient>
 
-      <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fffefe"/>
-        <stop offset="55%" stop-color="#fff6fa"/>
-        <stop offset="100%" stop-color="#f4e3ed"/>
+      <linearGradient id="holoGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7ef2e6" stop-opacity="0.52"/>
+        <stop offset="35%" stop-color="#ffe885" stop-opacity="0.48"/>
+        <stop offset="70%" stop-color="#c49bff" stop-opacity="0.50"/>
+        <stop offset="100%" stop-color="#88d8ff" stop-opacity="0.52"/>
       </linearGradient>
 
-      <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#d69ab9"/>
-        <stop offset="50%" stop-color="#f0c9dc"/>
-        <stop offset="100%" stop-color="#bd83a5"/>
-      </linearGradient>
-
-      <!-- Wzór inspirowany polskim dowodem osobistym (gilosz + rozety) -->
-      <pattern id="polishIdPattern" width="120" height="60"
+      <pattern id="guilloche" width="140" height="70"
                patternUnits="userSpaceOnUse">
-        <path d="M0 15 Q30 3 60 15 T120 15"
-              fill="none" stroke="#c98aa9" stroke-width="1.1" opacity="0.34"/>
-        <path d="M0 30 Q30 42 60 30 T120 30"
-              fill="none" stroke="#b97799" stroke-width="1" opacity="0.28"/>
-        <path d="M0 45 Q30 33 60 45 T120 45"
-              fill="none" stroke="#c98aa9" stroke-width="1.1" opacity="0.32"/>
-        <circle cx="60" cy="30" r="14"
-                fill="none" stroke="#c585a6" stroke-width="0.9" opacity="0.25"/>
-        <circle cx="60" cy="30" r="6"
-                fill="none" stroke="#b97799" stroke-width="0.8" opacity="0.25"/>
+        <path d="M0 14 Q35 2 70 14 T140 14" fill="none" stroke="#6c7d9c" stroke-width="1" opacity="0.22"/>
+        <path d="M0 28 Q35 42 70 28 T140 28" fill="none" stroke="#5b6c8c" stroke-width="0.9" opacity="0.18"/>
+        <path d="M0 42 Q35 28 70 42 T140 42" fill="none" stroke="#6c7d9c" stroke-width="1" opacity="0.20"/>
+        <path d="M0 56 Q35 68 70 56 T140 56" fill="none" stroke="#7d8da9" stroke-width="0.9" opacity="0.18"/>
+        <ellipse cx="70" cy="35" rx="28" ry="16" fill="none" stroke="#637494" stroke-width="0.8" opacity="0.16"/>
       </pattern>
 
-      <clipPath id="portrait">
-        <rect x="48" y="65" width="385" height="755" rx="18"/>
+      <clipPath id="cardClip">
+        <rect x="16" y="16" width="1368" height="868" rx="46"/>
+      </clipPath>
+
+      <clipPath id="portraitClip">
+        <rect x="64" y="218" width="328" height="445" rx="22"/>
+      </clipPath>
+
+      <clipPath id="holoClip">
+        <rect x="1055" y="575" width="248" height="175" rx="26"/>
       </clipPath>
     </defs>
 
-    <!-- Tło karty -->
-    <rect width="1400" height="900" rx="35" fill="url(#background)"/>
+    <g clip-path="url(#cardClip)">
+      <!-- Baza + gilosz -->
+      <rect x="16" y="16" width="1368" height="868" fill="url(#cardBg)"/>
+      <rect x="16" y="16" width="1368" height="868" fill="url(#guilloche)"/>
 
-    <!-- Wewnętrzny panel z wzorem dowodowym -->
-    <rect x="25" y="25" width="1350" height="850" rx="28" fill="url(#panel)"/>
-    <rect x="25" y="25" width="1350" height="850" rx="28"
-          fill="url(#polishIdPattern)" opacity="0.75"/>
-
-    <!-- Ramki ochronne -->
-    <rect x="25" y="25" width="1350" height="850" rx="28"
-          fill="none" stroke="#d6a5bd" stroke-width="3"/>
-    <rect x="38" y="38" width="1324" height="824" rx="23"
-          fill="none" stroke="#edc9da" stroke-width="2"/>
-
-    <!-- LEWA STRONA: Zdjęcie gracza -->
-    <rect x="48" y="65" width="385" height="755" rx="18" fill="#e7c8d9"/>
-    <image href="data:${mimeType};base64,${avatar.toString("base64")}"
-           x="48" y="65" width="385" height="755"
-           preserveAspectRatio="xMidYMin slice"
-           clip-path="url(#portrait)"/>
-    <rect x="48" y="65" width="385" height="755" rx="18"
-          fill="none" stroke="#c58eaa" stroke-width="4"/>
-
-    <!-- GÓRA: N + NOCTA + (odstęp) + DOWÓD OSOBISTY + Flaga Polski -->
-    <text x="475" y="122" font-family="Georgia, serif"
-          font-size="78" font-weight="bold" fill="#713e5b">N</text>
-
-    <text x="548" y="114" font-family="Georgia, serif"
-          font-size="48" letter-spacing="4" font-weight="bold"
-          fill="#713e5b">NOCTA</text>
-
-    <!-- Oddalony napis DOWÓD OSOBISTY (PL / EN) -->
-    <text x="845" y="92" font-family="Georgia, serif"
-          font-size="27" letter-spacing="1.5" font-weight="bold"
-          fill="#713e5b">DOWÓD OSOBISTY</text>
-    <text x="845" y="122" font-family="Arial, sans-serif"
-          font-size="17" letter-spacing="2.5"
-          fill="#9d6884">IDENTITY CARD</text>
-
-    <!-- Flaga Polski w prawym górnym rogu -->
-    <g transform="translate(1265, 58)">
-      <rect width="74" height="44" rx="3" fill="#ffffff" stroke="#c58eaa" stroke-width="2"/>
-      <rect y="22" width="74" height="22" rx="0" fill="#dc3545"/>
-      <rect width="74" height="44" rx="3" fill="none" stroke="#c58eaa" stroke-width="2"/>
-    </g>
-
-    <!-- Linia pod nagłówkiem -->
-    <path d="M475 148 H1340" stroke="url(#accent)" stroke-width="3"/>
-
-    <!-- PRAWA STRONA: Pałac Kultury i Nauki (prawie połowa szerokości) -->
-    <g transform="translate(835, 195)" fill="#9c6683" opacity="0.34">
-      <!-- Podstawa -->
-      <rect x="0" y="340" width="495" height="48" rx="4"/>
-      <rect x="55" y="295" width="385" height="45"/>
-      <!-- Skrzydła boczne -->
-      <rect x="18" y="310" width="55" height="30"/>
-      <rect x="422" y="310" width="55" height="30"/>
-      <!-- Korpus środkowy -->
-      <rect x="115" y="235" width="265" height="60"/>
-      <rect x="155" y="175" width="185" height="60"/>
-      <rect x="190" y="122" width="115" height="53"/>
-      <rect x="216" y="76" width="63" height="46"/>
-      <!-- Iglica -->
-      <polygon points="247.5,8 228,76 267,76"/>
-      <rect x="245" y="-22" width="5" height="34"/>
-      <!-- Zegar / okna -->
-      <circle cx="247.5" cy="148" r="16" fill="#fff8fc" opacity="0.65"/>
-      <g fill="#fff8fc" opacity="0.55">
-        <rect x="135" y="250" width="14" height="28"/>
-        <rect x="165" y="250" width="14" height="28"/>
-        <rect x="195" y="250" width="14" height="28"/>
-        <rect x="286" y="250" width="14" height="28"/>
-        <rect x="316" y="250" width="14" height="28"/>
-        <rect x="346" y="250" width="14" height="28"/>
+      <!-- Delikatny szkic Pałacu Kultury w tle po prawej -->
+      <g transform="translate(760, 82)" fill="#4c5c7a" opacity="0.24">
+        <!-- Podstawa i skrzydła -->
+        <rect x="20" y="520" width="475" height="95" rx="6"/>
+        <rect x="0" y="555" width="85" height="60"/>
+        <rect x="425" y="555" width="85" height="60"/>
+        <!-- Korpus -->
+        <rect x="95" y="425" width="325" height="98"/>
+        <rect x="145" y="330" width="225" height="98"/>
+        <rect x="190" y="245" width="135" height="88"/>
+        <rect x="220" y="178" width="75" height="68"/>
+        <!-- Iglica -->
+        <polygon points="257.5,58 232,178 283,178"/>
+        <rect x="255" y="8" width="5" height="58"/>
+        <!-- Zegar i okna -->
+        <circle cx="257.5" cy="212" r="14" fill="#e5e8f1" opacity="0.7"/>
+        <g fill="#e5e8f1" opacity="0.55">
+          <rect x="122" y="452" width="16" height="42"/>
+          <rect x="154" y="452" width="16" height="42"/>
+          <rect x="186" y="452" width="16" height="42"/>
+          <rect x="314" y="452" width="16" height="42"/>
+          <rect x="346" y="452" width="16" height="42"/>
+          <rect x="378" y="452" width="16" height="42"/>
+        </g>
       </g>
+
+      <!-- Górny lewy znaczek N (dokładny geometryczny kształt z górnego dowodu) -->
+      <g transform="translate(76, 62)" fill="#182033">
+        <!-- Lewa belka -->
+        <polygon points="0,0 26,0 26,118 0,118"/>
+        <!-- Przekątna -->
+        <polygon points="26,0 56,0 104,76 104,118 78,118 26,34"/>
+        <!-- Prawa belka -->
+        <polygon points="78,0 104,0 104,118 78,118"/>
+        <!-- Subtelny akcent w środku -->
+        <polygon points="36,62 58,62 72,86 50,86" fill="#5e6e8d" opacity="0.45"/>
+      </g>
+
+      <!-- Pionowa kreska separatora -->
+      <line x1="216" y1="58" x2="216" y2="184" stroke="#2c374d" stroke-width="4"/>
+
+      <!-- NOCTA + RZECZPOSPOLITA NOCTA -->
+      <text x="245" y="132" font-family="Arial, Helvetica, sans-serif"
+            font-size="88" font-weight="800" letter-spacing="2" fill="#182033">
+        NOCTA
+      </text>
+      <text x="248" y="176" font-family="Arial, Helvetica, sans-serif"
+            font-size="34" font-weight="700" letter-spacing="2.5" fill="#232d42">
+        RZECZPOSPOLITA NOCTA
+      </text>
+
+      <!-- DOWÓD OSOBISTY / IDENTITY CARD -->
+      <text x="805" y="102" font-family="Arial, Helvetica, sans-serif"
+            font-size="44" font-weight="700" letter-spacing="1" fill="#1a2234">
+        DOWÓD
+      </text>
+      <text x="805" y="146" font-family="Arial, Helvetica, sans-serif"
+            font-size="44" font-weight="700" letter-spacing="1" fill="#1a2234">
+        OSOBISTY
+      </text>
+      <text x="805" y="186" font-family="Arial, Helvetica, sans-serif"
+            font-size="29" font-weight="500" letter-spacing="2" fill="#3a465e">
+        IDENTITY CARD
+      </text>
+
+      <!-- Flaga Polski w prawym górnym rogu -->
+      <g transform="translate(1152, 68)">
+        <rect x="0" y="0" width="184" height="59" rx="8" fill="#f7f8fb"/>
+        <rect x="0" y="59" width="184" height="59" rx="8" fill="#c92a37"/>
+        <rect x="0" y="55" width="184" height="8" fill="#c92a37"/>
+        <rect x="0" y="0" width="184" height="118" rx="10"
+              fill="none" stroke="#8f9bb0" stroke-width="2" opacity="0.65"/>
+      </g>
+
+      <!-- Zdjęcie gracza -->
+      <rect x="64" y="218" width="328" height="445" rx="22" fill="#cfd6e3"/>
+      <image href="data:${mimeType};base64,${avatar.toString("base64")}"
+             x="64" y="218" width="328" height="445"
+             preserveAspectRatio="xMidYMin slice"
+             clip-path="url(#portraitClip)"/>
+      <rect x="64" y="218" width="328" height="445" rx="22"
+            fill="none" stroke="#5b6880" stroke-width="3" opacity="0.55"/>
+
+      <!-- 7. TERMIN WAŻNOŚCI pod zdjęciem -->
+      <text x="64" y="726" font-family="Arial, Helvetica, sans-serif"
+            font-size="23" font-weight="700" fill="#1d2638">
+        7. TERMIN WAŻNOŚCI / EXPIRY DATE
+      </text>
+      <text x="72" y="786" font-family="Arial, Helvetica, sans-serif"
+            font-size="52" font-weight="800" letter-spacing="1" fill="#151d2d">
+        ${expiryDate}
+      </text>
+
+      <!-- Pola 1–6 -->
+      <g font-family="Arial, Helvetica, sans-serif">
+        <!-- 1. NAZWISKO -->
+        <text x="436" y="256" font-size="23" font-weight="700" fill="#1d2638">
+          1. NAZWISKO / SURNAME
+        </text>
+        <text x="444" y="312" font-size="54" font-weight="800" fill="#141c2c">
+          ${lastName.toUpperCase()}
+        </text>
+
+        <!-- 2. IMIĘ -->
+        <text x="436" y="366" font-size="23" font-weight="700" fill="#1d2638">
+          2. IMIĘ / GIVEN NAME
+        </text>
+        <text x="444" y="422" font-size="54" font-weight="800" fill="#141c2c">
+          ${firstName.toUpperCase()}
+        </text>
+
+        <!-- 3. DATA URODZENIA -->
+        <text x="436" y="476" font-size="23" font-weight="700" fill="#1d2638">
+          3. DATA URODZENIA / DATE OF BIRTH
+        </text>
+        <text x="444" y="528" font-size="48" font-weight="800" fill="#141c2c">
+          ${birthDate}
+        </text>
+
+        <!-- 4. PŁEĆ -->
+        <text x="436" y="576" font-size="23" font-weight="700" fill="#1d2638">
+          4. PŁEĆ / SEX
+        </text>
+        <text x="444" y="622" font-size="46" font-weight="800" fill="#141c2c">
+          ${gender}
+        </text>
+
+        <!-- 5. NUMER DOWODU -->
+        <text x="436" y="666" font-size="23" font-weight="700" fill="#1d2638">
+          5. NUMER DOWODU / IDENTITY CARD No.
+        </text>
+        <text x="444" y="716" font-size="44" font-weight="800" fill="#141c2c">
+          ${rpNumber}
+        </text>
+
+        <!-- 6. OBYWATELSTWO -->
+        <text x="436" y="762" font-size="23" font-weight="700" fill="#1d2638">
+          6. OBYWATELSTWO / NATIONALITY
+        </text>
+        <text x="444" y="814" font-size="46" font-weight="800" fill="#141c2c">
+          ${nationality.toUpperCase()}
+        </text>
+      </g>
+
+      <!-- Hologram N / NOCTA w prawym dolnym rogu -->
+      <g clip-path="url(#holoClip)">
+        <rect x="1055" y="575" width="248" height="175" rx="26" fill="#dbe3f0"/>
+        <rect x="1055" y="575" width="248" height="175" rx="26" fill="url(#holoGrad)"/>
+        <g transform="translate(1144, 594)" fill="#2a3650" opacity="0.55">
+          <polygon points="0,0 18,0 18,78 0,78"/>
+          <polygon points="18,0 38,0 70,50 70,78 52,78 18,22"/>
+          <polygon points="52,0 70,0 70,78 52,78"/>
+        </g>
+        <text x="1179" y="728" text-anchor="middle"
+              font-family="Arial, Helvetica, sans-serif"
+              font-size="34" font-weight="800" letter-spacing="3"
+              fill="#222d44" opacity="0.65">
+          NOCTA
+        </text>
+        <rect x="1055" y="575" width="248" height="175" rx="26"
+              fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>
+      </g>
+
+      <!-- 8. PODPIS POSIADACZA -->
+      <text x="900" y="726" font-family="Arial, Helvetica, sans-serif"
+            font-size="22" font-weight="700" fill="#1d2638">
+        8. PODPIS POSIADACZA / HOLDER'S SIGNATURE
+      </text>
+      <text x="1055" y="805" text-anchor="middle"
+            font-family="Georgia, 'Times New Roman', serif"
+            font-size="56" font-style="italic" fill="#182033">
+        ${fullName}
+      </text>
+
+      <!-- Zewnętrzna ramka karty -->
+      <rect x="16" y="16" width="1368" height="868" rx="46"
+            fill="none" stroke="#9aa7bd" stroke-width="3" opacity="0.6"/>
     </g>
-
-    <!-- PODPIS pod Pałacem Kultury -->
-    <line x1="875" y1="670" x2="1315" y2="670"
-          stroke="#c58eaa" stroke-width="2.5"/>
-    <text x="1095" y="722" text-anchor="middle"
-          font-family="Georgia, serif" font-size="38"
-          font-style="italic" fill="#713e5b">${fullName}</text>
-    <text x="1095" y="756" text-anchor="middle"
-          font-family="Arial, sans-serif" font-size="14"
-          letter-spacing="3" fill="#9d6884">PODPIS / SIGNATURE</text>
-
-    <!-- KOLUMNA DANYCH pod NOCTA -->
-    <g font-family="Arial, sans-serif">
-      <!-- 1. NAZWISKO -->
-      <text x="475" y="198" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        NAZWISKO / SURNAME
-      </text>
-      <text x="475" y="236" font-size="34" font-weight="bold" fill="#713e5b">
-        ${lastName}
-      </text>
-      <line x1="475" y1="252" x2="800" y2="252" stroke="#e2bdd0" stroke-width="1.5"/>
-
-      <!-- 2. IMIĘ -->
-      <text x="475" y="294" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        IMIĘ / GIVEN NAME
-      </text>
-      <text x="475" y="332" font-size="34" font-weight="bold" fill="#713e5b">
-        ${firstName}
-      </text>
-      <line x1="475" y1="348" x2="800" y2="348" stroke="#e2bdd0" stroke-width="1.5"/>
-
-      <!-- 3. DATA -->
-      <text x="475" y="390" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        DATA / DATE OF BIRTH
-      </text>
-      <text x="475" y="428" font-size="30" font-weight="bold" fill="#713e5b">
-        ${birthDate}
-      </text>
-      <line x1="475" y1="444" x2="800" y2="444" stroke="#e2bdd0" stroke-width="1.5"/>
-
-      <!-- 4. PŁEĆ (M / K) -->
-      <text x="475" y="486" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        PŁEĆ / SEX
-      </text>
-      <text x="475" y="524" font-size="30" font-weight="bold" fill="#713e5b">
-        ${gender}
-      </text>
-      <line x1="475" y1="540" x2="800" y2="540" stroke="#e2bdd0" stroke-width="1.5"/>
-
-      <!-- 5. NUMER DOWODU -->
-      <text x="475" y="582" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        NUMER DOWODU / ID NUMBER
-      </text>
-      <text x="475" y="620" font-size="30" font-weight="bold" fill="#713e5b">
-        ${rpNumber}
-      </text>
-      <line x1="475" y1="636" x2="800" y2="636" stroke="#e2bdd0" stroke-width="1.5"/>
-
-      <!-- 6. OBYWATELSTWO -->
-      <text x="475" y="678" font-size="15" letter-spacing="2.5" fill="#9d6884">
-        OBYWATELSTWO / NATIONALITY
-      </text>
-      <text x="475" y="716" font-size="30" font-weight="bold" fill="#713e5b">
-        POLSKIE / POLISH
-      </text>
-    </g>
-
-    <!-- Stopka RP -->
-    <text x="48" y="852" font-family="Arial, sans-serif"
-          font-size="13" letter-spacing="2.5" fill="#9d6884">
-      NOCTA RP • DOKUMENT FIKCYJNY
-    </text>
   </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
-
 
 const commands = [
   new SlashCommandBuilder()
