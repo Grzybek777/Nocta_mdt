@@ -6,6 +6,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
 const crypto = require("crypto");
+const db = require("./database");
 const {
   Client,
   GatewayIntentBits,
@@ -38,7 +39,6 @@ const bot = new Client({
   ]
 });
 const pendingCodes = new Map();
-const pendingRobloxVerifications = new Map();
 const pendingRobloxOAuth = new Map();
 function generateRobloxPKCE() {
   const verifier = crypto.randomBytes(32).toString("base64url");
@@ -51,52 +51,6 @@ function generateRobloxPKCE() {
   return { verifier, challenge };
 }
 
-function generateRobloxVerificationCode() {
-  return "NOCTA-" + crypto.randomBytes(4).toString("hex").toUpperCase();
-}
-
-async function findRobloxUser(username) {
-  const response = await fetch(
-    "https://users.roblox.com/v1/usernames/users",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        usernames: [username],
-        excludeBannedUsers: true
-      })
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Nie udało się połączyć z Roblox API.");
-  }
-
-  const data = await response.json();
-
-  if (!data.data || data.data.length === 0) {
-    return null;
-  }
-
-  return data.data[0];
-}
-async function getRobloxProfile(userId) {
-  const response = await fetch(
-    `https://users.roblox.com/v1/users/${userId}`
-  );
-
-  if (!response.ok) {
-    throw new Error("Nie udało się pobrać profilu Roblox.");
-  }
-
-  const profile = await response.json();
-
-  console.log("Dane profilu Roblox:", JSON.stringify(profile, null, 2));
-
-  return profile;
-}
 async function getRobloxAvatar(userId) {
   const response = await fetch(
     `https://thumbnails.roblox.com/v1/users/avatar?userIds=${userId}&size=420x420&format=Png&isCircular=false`
@@ -115,17 +69,7 @@ async function getRobloxAvatar(userId) {
   return data.data[0].imageUrl;
 }
 
-async function verifyRobloxOwnership(userId, code) {
-  const profile = await getRobloxProfile(userId);
 
-  console.log("Pełne dane profilu Roblox:", JSON.stringify(profile, null, 2));
-
-  if (typeof profile.description !== "string") {
-    return false;
-  }
-
-  return profile.description.trim().includes(code.trim());
-}
 
 const commands = [
   new SlashCommandBuilder()
@@ -136,12 +80,7 @@ const commands = [
         .setName("wyrob")
         .setDescription("Złóż wniosek o dowód cywilny RP")
     )
-    .addSubcommand(subcommand =>
-      subcommand
-        .setName("weryfikuj")
-        .setDescription("Zweryfikuj swoje konto Roblox")
-    )
-].map(command => command.toJSON());
+    ].map(command => command.toJSON());
 
 const DEFAULT_ROLE = "Funkcjonariusz";
 const ROLES = [
@@ -234,6 +173,44 @@ app.get("/api/me", (req, res) => {
       role: user.role
     }
   });
+});
+app.get("/roblox/login", (req, res) => {
+  const ticket = String(req.query.ticket || "");
+
+  if (!/^[a-f0-9]{64}$/.test(ticket)) {
+    return res.status(400).send("Nieprawidłowy link.");
+  }
+
+  const application = pendingRobloxOAuth.get(ticket);
+
+  if (!application || application.expiresAt < Date.now()) {
+    pendingRobloxOAuth.delete(ticket);
+    return res.status(400).send("Link wygasł lub został już wykorzystany.");
+  }
+
+  pendingRobloxOAuth.delete(ticket);
+
+  const { verifier, challenge } = generateRobloxPKCE();
+  const state = crypto.randomBytes(32).toString("hex");
+
+  pendingRobloxOAuth.set(state, {
+    ...application,
+    verifier,
+    state,
+    expiresAt: Date.now() + 5 * 60 * 1000
+  });
+
+  const params = new URLSearchParams({
+    client_id: process.env.ROBLOX_CLIENT_ID,
+    redirect_uri: process.env.ROBLOX_REDIRECT_URI,
+    response_type: "code",
+    scope: "openid profile",
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256"
+  });
+
+  res.redirect(`${ROBLOX_AUTH_URL}?${params.toString()}`);
 });
 const loginLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
@@ -626,6 +603,163 @@ app.delete("/api/persons/:id", requireLogin, (req, res) => {
 });
 
 // Strona główna
+
+app.get("/roblox/callback", async (req, res) => {
+  try {
+    const state = String(req.query.state || "");
+    const code = String(req.query.code || "");
+    const oauthError = String(req.query.error || "");
+
+    if (!/^[a-f0-9]{64}$/.test(state)) {
+      return res.status(400).send("Nieprawidłowa sesja OAuth.");
+    }
+
+    const application = pendingRobloxOAuth.get(state);
+
+    if (!application || application.expiresAt < Date.now()) {
+      pendingRobloxOAuth.delete(state);
+      return res.status(400).send("Sesja wygasła. Rozpocznij ponownie.");
+    }
+
+    pendingRobloxOAuth.delete(state);
+
+    if (oauthError || !code) {
+      return res.status(400).send("Autoryzacja Roblox została anulowana.");
+    }
+
+    const tokenParams = new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      code_verifier: application.verifier,
+      client_id: process.env.ROBLOX_CLIENT_ID,
+      client_secret: process.env.ROBLOX_CLIENT_SECRET
+    });
+
+    const tokenResponse = await fetch(ROBLOX_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: tokenParams
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      console.error("Roblox token error:", tokenData.error || "Unknown error");
+      return res.status(400).send("Nie udało się potwierdzić konta Roblox.");
+    }
+
+    const profileResponse = await fetch(ROBLOX_USERINFO_URL, {
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`
+      }
+    });
+
+    const profile = await profileResponse.json();
+
+    if (
+      !profileResponse.ok ||
+      !/^\d+$/.test(String(profile.sub || "")) ||
+      !profile.preferred_username
+    ) {
+      return res.status(400).send("Nie udało się pobrać profilu Roblox.");
+    }
+
+    console.log(
+      "Roblox OAuth verified:",
+      profile.preferred_username
+    );
+
+const robloxId = String(profile.sub);
+const robloxUsername = String(profile.preferred_username);
+
+// Sprawdzenie, czy konto nie ma już wniosku
+const existing = db.prepare(`
+  SELECT id FROM civilian_ids
+  WHERE discord_id = ? OR roblox_id = ?
+`).get(application.discordId, robloxId);
+
+if (existing) {
+  return res.status(409).send(
+    "To konto Discord lub Roblox ma już zarejestrowany wniosek."
+  );
+}
+
+// Pobranie awatara
+const photoUrl = await getRobloxAvatar(robloxId);
+
+// Generowanie fikcyjnego numeru dokumentu RP
+let rpNumber;
+
+do {
+  rpNumber = `RP-${crypto.randomInt(10000000, 100000000)}`;
+} while (
+  db.prepare("SELECT id FROM civilian_ids WHERE pesel = ?")
+    .get(rpNumber)
+);
+
+// Zapis wniosku
+db.prepare(`
+  INSERT INTO civilian_ids (
+    discord_id,
+    roblox_username,
+    roblox_id,
+    first_name,
+    last_name,
+    gender,
+    birth_date,
+    pesel,
+    photo_url,
+    status
+  )
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Oczekuje')
+`).run(
+  application.discordId,
+  robloxUsername,
+  robloxId,
+  application.firstName,
+  application.lastName,
+  application.gender,
+  application.birthDate,
+  rpNumber,
+  photoUrl
+);
+
+const discordUser = await bot.users.fetch(application.discordId);
+
+const channel = await bot.channels.fetch(
+  process.env.DISCORD_CIVILIAN_CHANNEL_ID
+);
+
+if (channel && channel.isTextBased()) {
+  await channel.send(
+    `📄 **Nowy wniosek o dowód cywilny RP**\n` +
+    `Imię i nazwisko: ${application.firstName} ${application.lastName}\n` +
+    `Roblox: ${robloxUsername} (${robloxId})\n` +
+    `Numer RP: ${rpNumber}\n` +
+    `Status: Oczekuje na zatwierdzenie.`
+  );
+}
+
+await discordUser.send(
+  `Twój wniosek o dowód cywilny RP został przyjęty!\n\n` +
+  `Imię i nazwisko: ${application.firstName} ${application.lastName}\n` +
+  `Roblox: ${robloxUsername}\n` +
+  `Numer dokumentu RP: ${rpNumber}\n` +
+  `Status: Oczekuje na zatwierdzenie administratora.`
+);
+
+return res.send(
+  "Konto Roblox potwierdzone. Wniosek został wysłany do administratora NOCTA."
+);
+
+  } catch (error) {
+    console.error("Roblox callback error:", error.message);
+    return res.status(500).send("Wystąpił błąd podczas logowania Roblox.");
+  }
+});
+
 app.get("*splat", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
@@ -636,84 +770,6 @@ const port = Number(process.env.PORT || 3000);
 
 bot.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
-if (
-  interaction.commandName === "dowod" &&
-  interaction.options.getSubcommand() === "weryfikuj"
-) {
-  const pending = pendingRobloxVerifications.get(interaction.user.id);
-
-  if (!pending) {
-    return interaction.reply({
-      content: "Nie masz oczekującej weryfikacji. Najpierw użyj /dowod wyrob.",
-      ephemeral: true
-    });
-  }
-
-  if (Date.now() - pending.createdAt > 10 * 60 * 1000) {
-    pendingRobloxVerifications.delete(interaction.user.id);
-
-    return interaction.reply({
-      content: "Kod wygasł. Złóż wniosek ponownie.",
-      ephemeral: true
-    });
-  }
-
-  await interaction.deferReply({ ephemeral: true });
-
-  try {
-    const verified = await verifyRobloxOwnership(
-      pending.robloxId,
-      pending.verificationCode
-    );
-
-    if (!verified) {
-      return interaction.editReply(
-        "Nie znaleziono kodu w opisie profilu Roblox. Sprawdź opis i spróbuj ponownie."
-      );
-    }
-
-    const avatarUrl = await getRobloxAvatar(pending.robloxId);
-    const fictionalId = crypto.randomBytes(6).toString("hex").toUpperCase();
-
-    const result = db.prepare(`
-      INSERT INTO civilian_ids (
-        discord_id,
-        roblox_username,
-        roblox_id,
-        first_name,
-        last_name,
-        gender,
-        birth_date,
-        pesel,
-        photo_url
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      interaction.user.id,
-      pending.robloxUsername,
-      pending.robloxId,
-      pending.firstName,
-      pending.lastName,
-      pending.gender,
-      pending.birthDate,
-      fictionalId,
-      avatarUrl
-    );
-
-    pendingRobloxVerifications.delete(interaction.user.id);
-
-    return interaction.editReply(
-      `Konto Roblox zostało zweryfikowane!\nWniosek zapisany w NOCTA MDT. Numer wniosku: ${result.lastInsertRowid}.\nTeraz czeka na decyzję administratora.`
-    );
-  } catch (error) {
-    console.error("Błąd weryfikacji Roblox:", error);
-
-    return interaction.editReply(
-      "Wystąpił błąd podczas weryfikacji. Spróbuj ponownie później."
-    );
-  }
-}
-
   if (
     interaction.commandName === "dowod" &&
     interaction.options.getSubcommand() === "wyrob"
@@ -751,117 +807,16 @@ if (
       .setRequired(true);
 
 
-   const robloxName = new TextInputBuilder()
-  .setCustomId("roblox_username")
-  .setLabel("Nazwa użytkownika Roblox")
-  .setStyle(TextInputStyle.Short)
-  .setMaxLength(20)
-  .setRequired(true);
  
 modal.addComponents(
   new ActionRowBuilder().addComponents(firstName),
   new ActionRowBuilder().addComponents(lastName),
   new ActionRowBuilder().addComponents(gender),
   new ActionRowBuilder().addComponents(birthDate),
-  new ActionRowBuilder().addComponents(robloxName)
 );
     await interaction.showModal(modal);
   }
 });
-
-
-bot.on("interactionCreate", async interaction => {
-  if (!interaction.isModalSubmit()) return;
-  if (interaction.customId !== "civilian_id_form") return;
-
-  const firstName = interaction.fields.getTextInputValue("first_name").trim();
-  const lastName = interaction.fields.getTextInputValue("last_name").trim();
-  const gender = interaction.fields.getTextInputValue("gender").trim();
-  const birthDate = interaction.fields.getTextInputValue("birth_date").trim();
-
-const robloxUsername = interaction.fields
-  .getTextInputValue("roblox_username")
-  .trim();
-
-
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
-    return interaction.reply({
-      content: "Nieprawidłowa data. Użyj formatu RRRR-MM-DD.",
-      ephemeral: true
-    });
-  }
-
-const robloxUser = await findRobloxUser(robloxUsername);
-
-if (!robloxUser) {
-  return interaction.reply({
-    content: "Nie znaleziono takiego konta Roblox. Sprawdź nazwę użytkownika.",
-    ephemeral: true
-  });
-}
-
-const verificationCode = generateRobloxVerificationCode();
-
-pendingRobloxVerifications.set(interaction.user.id, {
-  robloxId: String(robloxUser.id),
-  robloxUsername: robloxUser.name,
-  firstName,
-  lastName,
-  gender,
-  birthDate,
-  verificationCode,
-  createdAt: Date.now()
-});
-
-return interaction.reply({
-  content:
-    `Znaleziono konto Roblox: ${robloxUser.name}\n\n` +
-    `Umieść ten kod w opisie swojego publicznego profilu Roblox:\n` +
-    `**${verificationCode}**\n\n` +
-    `Następnie użyj komendy /dowod weryfikuj.`,
-  ephemeral: true
-});
- 
-
-  try {
-    const result = db.prepare(`
-      INSERT INTO civilian_ids (
-        discord_id,
-        roblox_username,
-        roblox_id,
-        first_name,
-        last_name,
-        gender,
-        birth_date,
-        pesel
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      interaction.user.id,
-      robloxUsername,
-      robloxId,
-      firstName,
-      lastName,
-      gender,
-      birthDate,
-      fictionalPesel
-    );
-
-    await interaction.reply({
-      content: `Wniosek o dowód RP został wysłany do NOCTA MDT. Numer wniosku: ${result.lastInsertRowid}.`,
-      ephemeral: true
-    });
-  } catch (error) {
-    console.error("Błąd zapisu wniosku:", error);
-
-    await interaction.reply({
-      content: "Nie udało się zapisać wniosku. Spróbuj ponownie później.",
-      ephemeral: true
-    });
-  }
-});
-
-bot.login(process.env.DISCORD_BOT_TOKEN);
 
 bot.once("clientReady", async () => {
   console.log(`NoctaBot działa jako ${bot.user.tag}`);
@@ -883,7 +838,41 @@ bot.once("clientReady", async () => {
     console.error("Błąd rejestracji komend:", error);
   }
 });
+bot.on("interactionCreate", async interaction => {
+  if (!interaction.isModalSubmit()) return;
+  if (interaction.customId !== "civilian_id_form") return;
 
+  const firstName = interaction.fields.getTextInputValue("first_name").trim();
+  const lastName = interaction.fields.getTextInputValue("last_name").trim();
+  const gender = interaction.fields.getTextInputValue("gender").trim();
+  const birthDate = interaction.fields.getTextInputValue("birth_date").trim();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    return interaction.reply({
+      content: "Nieprawidłowa data. Użyj formatu RRRR-MM-DD.",
+      ephemeral: true
+    });
+  }
+
+  const ticket = crypto.randomBytes(32).toString("hex");
+
+  pendingRobloxOAuth.set(ticket, {
+    discordId: interaction.user.id,
+    firstName,
+    lastName,
+    gender,
+    birthDate,
+    expiresAt: Date.now() + 5 * 60 * 1000
+  });
+
+  const link = `https://nocta-mdt-1.onrender.com/roblox/login?ticket=${ticket}`;
+
+  await interaction.reply({
+    content: `Formularz zapisany. Połącz konto Roblox tutaj:\n${link}\nLink wygaśnie za 5 minut.`,
+    ephemeral: true
+  });
+});
+bot.login(process.env.DISCORD_BOT_TOKEN);
 
 app.listen(port, () => {
   console.log(`NOCTA MDT: http://localhost:${port}`);
