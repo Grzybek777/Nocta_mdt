@@ -175,6 +175,7 @@ app.get("/api/me", (req, res) => {
   });
 });
 app.get("/roblox/login", (req, res) => {
+console.log("ROBLOX LOGIN REQUEST:", req.method, req.originalUrl.split("?")[0]);
   const ticket = String(req.query.ticket || "");
 console.log("Roblox ticket diagnostic:", {
   length: ticket.length,
