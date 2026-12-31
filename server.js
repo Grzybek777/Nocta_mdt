@@ -6,6 +6,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
 const crypto = require("crypto");
+const sharp = require("sharp");
 const db = require("./database");
 const {
   Client,
@@ -16,7 +17,8 @@ const {
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  ActionRowBuilder
+    ActionRowBuilder,
+  AttachmentBuilder
 } = require("discord.js");
 
 
@@ -69,6 +71,102 @@ async function getRobloxAvatar(userId) {
   return data.data[0].imageUrl;
 }
 
+
+
+async function generateCivilianId(data) {
+  const response = await fetch(data.photoUrl);
+
+  if (!response.ok) {
+    throw new Error("Nie udało się pobrać awatara.");
+  }
+
+  const avatar = Buffer.from(await response.arrayBuffer());
+
+  const escapeXml = value =>
+    String(value ?? "").replace(/[<>&'"]/g, c => ({
+      "<": "&lt;",
+      ">": "&gt;",
+      "&": "&amp;",
+      "'": "&apos;",
+      '"': "&quot;"
+    })[c]);
+
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="1000" height="630">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#e4edfa"/>
+        <stop offset="0.5" stop-color="#f3e7ed"/>
+        <stop offset="1" stop-color="#dce8f8"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="1000" height="630" rx="28" fill="url(#bg)"/>
+    <rect x="12" y="12" width="976" height="606"
+          rx="22" fill="none" stroke="#718eb8" stroke-width="3"/>
+
+    <text x="45" y="75" font-size="54" font-weight="bold"
+          font-family="Arial" fill="#172c50">NOCTA</text>
+    <text x="48" y="108" font-size="19"
+          font-family="Arial" fill="#526b91">
+      KARTA POSTACI ROLEPLAY
+    </text>
+
+    <rect x="45" y="145" width="260" height="285"
+          rx="18" fill="#c6d6ed"/>
+    <image href="data:image/png;base64,${avatar.toString("base64")}"
+           x="55" y="155" width="240" height="265"
+           preserveAspectRatio="xMidYMid slice"/>
+
+    <text x="350" y="170" font-size="18"
+          font-family="Arial" fill="#526b91">NAZWISKO</text>
+    <text x="350" y="210" font-size="32"
+          font-weight="bold" font-family="Arial" fill="#172c50">
+      ${escapeXml(data.lastName)}
+    </text>
+
+    <text x="350" y="265" font-size="18"
+          font-family="Arial" fill="#526b91">IMIĘ</text>
+    <text x="350" y="305" font-size="32"
+          font-weight="bold" font-family="Arial" fill="#172c50">
+      ${escapeXml(data.firstName)}
+    </text>
+
+    <text x="350" y="360" font-size="18"
+          font-family="Arial" fill="#526b91">NUMER RP</text>
+    <text x="350" y="400" font-size="28"
+          font-family="Arial" fill="#172c50">
+      ${escapeXml(data.rpNumber)}
+    </text>
+
+    <text x="350" y="455" font-size="18"
+          font-family="Arial" fill="#526b91">KONTO ROBLOX</text>
+    <text x="350" y="490" font-size="24"
+          font-family="Arial" fill="#172c50">
+      ${escapeXml(data.robloxUsername)}
+    </text>
+
+    <text x="45" y="485" font-size="19"
+          font-family="Arial" fill="#526b91">
+      DATA URODZENIA: ${escapeXml(data.birthDate)}
+    </text>
+    <text x="45" y="525" font-size="19"
+          font-family="Arial" fill="#526b91">
+      OBYWATELSTWO RP: POLSKIE
+    </text>
+
+    <rect x="35" y="550" width="930" height="55"
+          rx="10" fill="#243d64"/>
+    <text x="500" y="584" text-anchor="middle"
+          font-size="19" font-weight="bold"
+          font-family="Arial" fill="#ffffff">
+      NOCTA RP • NIE JEST DOKUMENTEM TOŻSAMOŚCI
+    </text>
+  </svg>`;
+
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
 
 
 const commands = [
@@ -746,7 +844,7 @@ db.prepare(`
     photo_url,
     status
   )
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Oczekuje')
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Zatwierdzony')
 `).run(
   application.discordId,
   robloxUsername,
@@ -765,28 +863,47 @@ const channel = await bot.channels.fetch(
   process.env.DISCORD_CIVILIAN_CHANNEL_ID
 );
 
-if (channel && channel.isTextBased()) {
-  await channel.send(
-    `📄 **Nowy wniosek o dowód cywilny RP**\n` +
-    `Imię i nazwisko: ${application.firstName} ${application.lastName}\n` +
-    `Roblox: ${robloxUsername} (${robloxId})\n` +
-    `Numer RP: ${rpNumber}\n` +
-    `Status: Oczekuje na zatwierdzenie.`
-  );
-}
+const imageBuffer = await generateCivilianId({
+  photoUrl,
+  firstName: application.firstName,
+  lastName: application.lastName,
+  birthDate: application.birthDate,
+  gender: application.gender,
+  robloxUsername,
+  rpNumber
+});
 
-await discordUser.send(
-  `Twój wniosek o dowód cywilny RP został przyjęty!\n\n` +
+const attachment = new AttachmentBuilder(imageBuffer, {
+  name: `NOCTA-${rpNumber}.png`
+});
+
+const message =
+  `🇵🇱 **NOCTA CLASSIC — DOKUMENT RP**\n` +
   `Imię i nazwisko: ${application.firstName} ${application.lastName}\n` +
   `Roblox: ${robloxUsername}\n` +
-  `Numer dokumentu RP: ${rpNumber}\n` +
-  `Status: Oczekuje na zatwierdzenie administratora.`
-);
+  `Numer RP: ${rpNumber}\n` +
+  `Obywatelstwo RP: Polskie\n` +
+  `Status: Zatwierdzony`;
+
+await discordUser.send({
+  content: `Twój dokument NOCTA Classic jest gotowy!\n\n${message}`,
+  files: [attachment]
+});
+
+if (channel && channel.isTextBased()) {
+  await channel.send({
+    content: message,
+    files: [
+      new AttachmentBuilder(imageBuffer, {
+        name: `NOCTA-${rpNumber}.png`
+      })
+    ]
+  });
+}
 
 return res.send(
-  "Konto Roblox potwierdzone. Wniosek został wysłany do administratora NOCTA."
+  "Konto Roblox potwierdzone. Twój dokument NOCTA Classic został wygenerowany i wysłany."
 );
-
   } catch (error) {
     console.error("Roblox callback error:", error.message);
     return res.status(500).send("Wystąpił błąd podczas logowania Roblox.");
