@@ -72,7 +72,6 @@ async function getRobloxAvatar(userId) {
 }
 
 
-
 async function generateCivilianId(data) {
   const response = await fetch(data.photoUrl);
 
@@ -93,86 +92,154 @@ async function generateCivilianId(data) {
 
   const svg = `
   <svg xmlns="http://www.w3.org/2000/svg"
-       width="1000" height="630" viewBox="0 0 1000 630">
+       width="1200" height="760" viewBox="0 0 1200 760">
+
     <defs>
-      <linearGradient id="bg" x2="1" y2="1">
-        <stop stop-color="#e4effb"/>
-        <stop offset="1" stop-color="#c5d9ef"/>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#dceafa"/>
+        <stop offset=".48" stop-color="#f4f7fc"/>
+        <stop offset="1" stop-color="#b9d0eb"/>
       </linearGradient>
-      <pattern id="ornament" width="70" height="70" patternUnits="userSpaceOnUse">
-        <path d="M35 2 Q68 35 35 68 Q2 35 35 2"
-              fill="none" stroke="#7899bf" opacity=".3"/>
+
+      <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#ffffff" stop-opacity=".96"/>
+        <stop offset="1" stop-color="#eaf2fc" stop-opacity=".94"/>
+      </linearGradient>
+
+      <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#527eae"/>
+        <stop offset=".5" stop-color="#8baed3"/>
+        <stop offset="1" stop-color="#426995"/>
+      </linearGradient>
+
+      <pattern id="ornament" width="100" height="100"
+               patternUnits="userSpaceOnUse">
+        <path d="M50 3 C85 20 85 80 50 97
+                 C15 80 15 20 50 3Z"
+              fill="none" stroke="#6489b5"
+              stroke-width="1.5" opacity=".22"/>
+        <path d="M3 50 C20 15 80 15 97 50
+                 C80 85 20 85 3 50Z"
+              fill="none" stroke="#6489b5"
+              stroke-width="1.5" opacity=".22"/>
+        <circle cx="50" cy="50" r="7"
+                fill="none" stroke="#6489b5" opacity=".3"/>
       </pattern>
+
       <clipPath id="portrait">
-        <rect x="65" y="150" width="280" height="350" rx="12"/>
+        <rect x="76" y="115" width="390" height="490" rx="20"/>
       </clipPath>
+
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+        <feGaussianBlur stdDeviation="12"/>
+      </filter>
     </defs>
 
-    <rect width="1000" height="630" rx="24" fill="url(#bg)"/>
-    <rect width="1000" height="630" rx="24" fill="url(#ornament)"/>
-    <rect x="15" y="15" width="970" height="600" rx="20"
-          fill="none" stroke="#6688b2" stroke-width="3"/>
+    <rect width="1200" height="760" rx="32" fill="url(#bg)"/>
+    <rect width="1200" height="760" rx="32" fill="url(#ornament)"/>
 
-    <rect x="45" y="125" width="910" height="430" rx="18"
-          fill="#f8fbff" fill-opacity=".8"
-          stroke="#8ba8ca" stroke-width="2"/>
+    <rect x="18" y="18" width="1164" height="724" rx="27"
+          fill="none" stroke="#527ba9" stroke-width="4"/>
 
-    <rect x="58" y="143" width="294" height="364" rx="15"
-          fill="#d5e4f4" stroke="#6688b2" stroke-width="4"/>
+    <rect x="29" y="29" width="1142" height="702" rx="22"
+          fill="none" stroke="#ffffff" stroke-width="2"/>
+
+    <rect x="48" y="48" width="1104" height="664" rx="25"
+          fill="#ffffff" fill-opacity=".38"
+          stroke="#9bb6d5" stroke-width="2"/>
+
+    <path d="M48 120 Q600 75 1152 120"
+          fill="none" stroke="#7f9fc4" stroke-width="2"/>
+
+    <rect x="55" y="82" width="1090" height="595" rx="25"
+          fill="#567da9" opacity=".16" filter="url(#shadow)"/>
+
+    <rect x="55" y="82" width="1090" height="595" rx="25"
+          fill="url(#panel)" stroke="#a4bbd7" stroke-width="2"/>
+
+    <!-- Portret -->
+    <rect x="65" y="104" width="412" height="512" rx="25"
+          fill="#7898bc" opacity=".3"/>
+
+    <rect x="72" y="110" width="398" height="502" rx="22"
+          fill="url(#blue)"/>
+
+    <rect x="82" y="120" width="378" height="482" rx="17"
+          fill="#d9e7f6"/>
 
     <image href="data:image/png;base64,${avatar.toString("base64")}"
-           x="-5" y="130" width="420" height="420"
+           x="48" y="105" width="440" height="510"
            preserveAspectRatio="xMidYMin slice"
            clip-path="url(#portrait)"/>
 
-    <text x="390" y="185" font-size="17" fill="#627c9f"
-          font-family="Arial" letter-spacing="3">NAZWISKO</text>
-    <text x="390" y="230" font-size="34" fill="#19375e"
-          font-family="Georgia" font-weight="bold">
-      ${escapeXml(data.lastName)}
-    </text>
+    <rect x="76" y="115" width="390" height="490" rx="20"
+          fill="none" stroke="#ffffff" stroke-width="3"/>
 
-    <path d="M390 250 H915" stroke="#9bb2d0"/>
+    <rect x="86" y="125" width="370" height="470" rx="15"
+          fill="none" stroke="#527ba9" stroke-width="1.5"/>
 
-    <text x="390" y="290" font-size="17" fill="#627c9f"
-          font-family="Arial" letter-spacing="3">IMIĘ</text>
-    <text x="390" y="335" font-size="34" fill="#19375e"
-          font-family="Georgia" font-weight="bold">
-      ${escapeXml(data.firstName)}
-    </text>
+    <!-- Dane -->
+    <text x="525" y="160" font-family="Arial"
+          font-size="17" letter-spacing="4"
+          fill="#7189a7">NAZWISKO</text>
 
-    <path d="M390 355 H915" stroke="#9bb2d0"/>
+    <text x="525" y="211" font-family="Georgia"
+          font-size="43" font-weight="bold"
+          fill="#18385e">${escapeXml(data.lastName)}</text>
 
-    <text x="390" y="400" font-size="17" fill="#627c9f"
-          font-family="Arial">DATA URODZENIA</text>
-    <text x="390" y="440" font-size="27" fill="#19375e"
-          font-family="Georgia">
+    <path d="M525 235 H1095" stroke="#b3c6dd" stroke-width="2"/>
+
+    <text x="525" y="285" font-family="Arial"
+          font-size="17" letter-spacing="4"
+          fill="#7189a7">IMIĘ</text>
+
+    <text x="525" y="336" font-family="Georgia"
+          font-size="43" font-weight="bold"
+          fill="#18385e">${escapeXml(data.firstName)}</text>
+
+    <path d="M525 360 H1095" stroke="#b3c6dd" stroke-width="2"/>
+
+    <text x="525" y="412" font-family="Arial"
+          font-size="17" letter-spacing="3"
+          fill="#7189a7">DATA URODZENIA</text>
+
+    <text x="525" y="455" font-family="Georgia"
+          font-size="30" fill="#24466e">
       ${escapeXml(data.birthDate)}
     </text>
 
-    <text x="675" y="400" font-size="17" fill="#627c9f"
-          font-family="Arial">NUMER RP</text>
-    <text x="675" y="440" font-size="27" fill="#19375e"
-          font-family="Georgia">
+    <text x="825" y="412" font-family="Arial"
+          font-size="17" letter-spacing="3"
+          fill="#7189a7">NUMER RP</text>
+
+    <text x="825" y="455" font-family="Georgia"
+          font-size="30" fill="#24466e">
       ${escapeXml(data.rpNumber)}
     </text>
 
-    <path d="M390 465 H915" stroke="#9bb2d0"/>
+    <path d="M525 485 H1095" stroke="#b3c6dd" stroke-width="2"/>
 
-    <text x="390" y="505" font-size="17" fill="#627c9f"
-          font-family="Arial">KONTO ROBLOX</text>
-    <text x="390" y="540" font-size="24" fill="#19375e"
-          font-family="Georgia">
+    <text x="525" y="535" font-family="Arial"
+          font-size="17" letter-spacing="3"
+          fill="#7189a7">KONTO ROBLOX</text>
+
+    <text x="525" y="580" font-family="Georgia"
+          font-size="27" fill="#24466e">
       ${escapeXml(data.robloxUsername)}
     </text>
 
-    <text x="500" y="590" text-anchor="middle"
-          font-size="13" fill="#526b91" font-family="Arial"
-          letter-spacing="2">KARTA POSTACI RP • DOKUMENT FIKCYJNY</text>
+    <!-- Oznaczenie fikcyjnego profilu -->
+    <text x="600" y="700" text-anchor="middle"
+          font-family="Arial" font-size="15"
+          letter-spacing="3" fill="#526f91">
+      FIKCYJNY PROFIL POSTACI ROLEPLAY
+    </text>
+
   </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
+
 
 const commands = [
   new SlashCommandBuilder()
