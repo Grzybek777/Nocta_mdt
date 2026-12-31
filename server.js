@@ -186,6 +186,10 @@ console.log("Roblox ticket diagnostic:", {
   }
 
   const application = pendingRobloxOAuth.get(ticket);
+console.log("Roblox ticket lookup:", {
+  found: Boolean(application),
+  expired: application ? application.expiresAt < Date.now() : null
+});
 
   if (!application || application.expiresAt < Date.now()) {
     pendingRobloxOAuth.delete(ticket);
