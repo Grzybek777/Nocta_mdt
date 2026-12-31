@@ -91,80 +91,116 @@ async function generateCivilianId(data) {
       '"': "&quot;"
     })[c]);
 
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg"
-       width="1000" height="630">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#e4edfa"/>
-        <stop offset="0.5" stop-color="#f3e7ed"/>
-        <stop offset="1" stop-color="#dce8f8"/>
-      </linearGradient>
-    </defs>
+ const svg = `
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1000" height="630" viewBox="0 0 1000 630">
 
-    <rect width="1000" height="630" rx="28" fill="url(#bg)"/>
-    <rect x="12" y="12" width="976" height="606"
-          rx="22" fill="none" stroke="#718eb8" stroke-width="3"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#dce8f8"/>
+      <stop offset="0.5" stop-color="#f4eaf0"/>
+      <stop offset="1" stop-color="#d9e7f7"/>
+    </linearGradient>
 
-    <text x="45" y="75" font-size="54" font-weight="bold"
-          font-family="Arial" fill="#172c50">NOCTA</text>
-    <text x="48" y="108" font-size="19"
-          font-family="Arial" fill="#526b91">
-      KARTA POSTACI ROLEPLAY
-    </text>
+    <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b9cde8"/>
+      <stop offset="1" stop-color="#dce6f4"/>
+    </linearGradient>
 
-    <rect x="45" y="145" width="260" height="285"
-          rx="18" fill="#c6d6ed"/>
-    <image href="data:image/png;base64,${avatar.toString("base64")}"
-           x="55" y="155" width="240" height="265"
-           preserveAspectRatio="xMidYMid slice"/>
+    <pattern id="lines" width="70" height="70" patternUnits="userSpaceOnUse">
+      <path d="M0 70 L70 0 M-20 50 L20 10 M50 90 L90 50"
+            fill="none" stroke="#7894bd" stroke-width="1" opacity=".16"/>
+      <circle cx="35" cy="35" r="2" fill="#7894bd" opacity=".2"/>
+    </pattern>
 
-    <text x="350" y="170" font-size="18"
-          font-family="Arial" fill="#526b91">NAZWISKO</text>
-    <text x="350" y="210" font-size="32"
-          font-weight="bold" font-family="Arial" fill="#172c50">
-      ${escapeXml(data.lastName)}
-    </text>
+    <clipPath id="photoClip">
+      <rect x="45" y="145" width="260" height="285" rx="20"/>
+    </clipPath>
+  </defs>
 
-    <text x="350" y="265" font-size="18"
-          font-family="Arial" fill="#526b91">IMIĘ</text>
-    <text x="350" y="305" font-size="32"
-          font-weight="bold" font-family="Arial" fill="#172c50">
-      ${escapeXml(data.firstName)}
-    </text>
+  <rect width="1000" height="630" rx="30" fill="url(#bg)"/>
+  <rect width="1000" height="630" rx="30" fill="url(#lines)"/>
+  <rect x="12" y="12" width="976" height="606"
+        rx="26" fill="none" stroke="#7894bd" stroke-width="3"/>
 
-    <text x="350" y="360" font-size="18"
-          font-family="Arial" fill="#526b91">NUMER RP</text>
-    <text x="350" y="400" font-size="28"
-          font-family="Arial" fill="#172c50">
-      ${escapeXml(data.rpNumber)}
-    </text>
+  <text x="48" y="78" font-size="55" font-weight="bold"
+        font-family="Arial" fill="#142b4d">NOCTA</text>
 
-    <text x="350" y="455" font-size="18"
-          font-family="Arial" fill="#526b91">KONTO ROBLOX</text>
-    <text x="350" y="490" font-size="24"
-          font-family="Arial" fill="#172c50">
-      ${escapeXml(data.robloxUsername)}
-    </text>
+  <text x="50" y="108" font-size="19"
+        font-family="Arial" fill="#526b91">
+    PROFIL POSTACI
+  </text>
 
-    <text x="45" y="485" font-size="19"
-          font-family="Arial" fill="#526b91">
-      DATA URODZENIA: ${escapeXml(data.birthDate)}
-    </text>
-    <text x="45" y="525" font-size="19"
-          font-family="Arial" fill="#526b91">
-      OBYWATELSTWO RP: POLSKIE
-    </text>
+  <text x="860" y="70" font-size="20" font-weight="bold"
+        text-anchor="middle" font-family="Arial" fill="#243e65">
+    NOCTA
+  </text>
 
-    <rect x="35" y="550" width="930" height="55"
-          rx="10" fill="#243d64"/>
-    <text x="500" y="584" text-anchor="middle"
-          font-size="19" font-weight="bold"
-          font-family="Arial" fill="#ffffff">
-      NOCTA RP • NIE JEST DOKUMENTEM TOŻSAMOŚCI
-    </text>
-  </svg>`;
+  <path d="M790 95 Q850 55 910 95 T1030 95"
+        fill="none" stroke="#829fc5" stroke-width="3" opacity=".5"/>
 
+  <rect x="45" y="145" width="260" height="285"
+        rx="20" fill="url(#photo)"/>
+
+  <image href="data:image/png;base64,${avatar.toString("base64")}"
+         x="45" y="145" width="260" height="285"
+         preserveAspectRatio="xMidYMid meet"
+         clip-path="url(#photoClip)"/>
+
+  <text x="350" y="170" font-size="18"
+        font-family="Arial" fill="#526b91">NAZWISKO</text>
+
+  <text x="350" y="210" font-size="32"
+        font-weight="bold" font-family="Arial" fill="#172c50">
+    ${escapeXml(data.lastName)}
+  </text>
+
+  <text x="350" y="265" font-size="18"
+        font-family="Arial" fill="#526b91">IMIĘ</text>
+
+  <text x="350" y="305" font-size="32"
+        font-weight="bold" font-family="Arial" fill="#172c50">
+    ${escapeXml(data.firstName)}
+  </text>
+
+  <text x="350" y="360" font-size="18"
+        font-family="Arial" fill="#526b91">DATA URODZENIA</text>
+
+  <text x="350" y="400" font-size="27"
+        font-family="Arial" fill="#172c50">
+    ${escapeXml(data.birthDate)}
+  </text>
+
+  <text x="350" y="455" font-size="18"
+        font-family="Arial" fill="#526b91">NUMER RP</text>
+
+  <text x="350" y="495" font-size="27"
+        font-family="Arial" fill="#172c50">
+    ${escapeXml(data.rpNumber)}
+  </text>
+
+  <text x="45" y="485" font-size="18"
+        font-family="Arial" fill="#526b91">KONTO ROBLOX</text>
+
+  <text x="45" y="520" font-size="23"
+        font-family="Arial" fill="#172c50">
+    ${escapeXml(data.robloxUsername)}
+  </text>
+
+  <text x="45" y="555" font-size="18"
+        font-family="Arial" fill="#526b91">
+    OBYWATELSTWO RP: POLSKIE
+  </text>
+
+  <rect x="35" y="575" width="930" height="35"
+        rx="10" fill="#243d64"/>
+
+  <text x="500" y="599" text-anchor="middle"
+        font-size="17" font-weight="bold"
+        font-family="Arial" fill="#ffffff">
+    NOCTA
+  </text>
+</svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
