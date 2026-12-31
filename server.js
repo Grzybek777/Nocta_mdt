@@ -176,6 +176,10 @@ app.get("/api/me", (req, res) => {
 });
 app.get("/roblox/login", (req, res) => {
   const ticket = String(req.query.ticket || "");
+console.log("Roblox ticket diagnostic:", {
+  length: ticket.length,
+  validFormat: /^[a-f0-9]{64}$/.test(ticket)
+});
 
   if (!/^[a-f0-9]{64}$/.test(ticket)) {
     return res.status(400).send("Nieprawidłowy link.");
